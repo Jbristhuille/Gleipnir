@@ -1,0 +1,19 @@
+# Notes de travail privées (jamais publiées)
+_notes/
+
+# Secrets
+.env
+.env.*
+*.key
+*.pem
+
+# Configuration Claude Code locale (propre à la machine)
+.claude/settings.local.json
+
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
