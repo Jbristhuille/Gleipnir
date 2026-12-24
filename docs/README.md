@@ -4,6 +4,8 @@ Point d'entrée de la documentation du projet. Elle est la source de vérité su
 
 ## Sommaire
 
+- [Vision](vision.md) — ce qu'est le projet, et ce qu'il n'est pas
+- [Principes](principles.md) — règles durables qui guident les décisions
 - [Conventions](conventions.md) — langue, commits, secrets, licence
 
-*Les pages vision, principes et workflow seront ajoutées progressivement.*
+*La page workflow sera ajoutée prochainement.*
