@@ -16,6 +16,7 @@ Règles communes à tout le dépôt, pour l'humain comme pour l'IA.
   - Types courants : `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`.
   - Exemple : `docs: add project conventions`.
 - Un commit = un changement cohérent et atomique.
+- Un commit lié à un ticket se termine par son identifiant entre parenthèses : `feat(engine): open window (T-003)`.
 - Un commit réalisé avec Claude se termine par la ligne `Co-Authored-By: Claude ...`.
 - Claude ne commit ni ne pousse sans validation humaine explicite, pour chaque commit.
 
