@@ -1,0 +1,33 @@
+# Conventions
+
+Règles communes à tout le dépôt, pour l'humain comme pour l'IA.
+
+## Langue
+
+| Élément | Langue |
+|---|---|
+| Code, identifiants, noms de fichiers et de dossiers | Anglais |
+| Messages de commit | Anglais |
+| Documentation, tickets, décisions, rétrospectives | Français |
+
+## Commits
+
+- Format [Conventional Commits](https://www.conventionalcommits.org/) : `type(scope optionnel): description`.
+  - Types courants : `feat`, `fix`, `docs`, `refactor`, `perf`, `test`, `chore`.
+  - Exemple : `docs: add project conventions`.
+- Un commit = un changement cohérent et atomique.
+- Un commit réalisé avec Claude se termine par la ligne `Co-Authored-By: Claude ...`.
+- Claude ne commit ni ne pousse sans validation humaine explicite, pour chaque commit.
+
+## Secrets et données privées
+
+Le dépôt est **public**.
+
+- Aucun secret (clé API, jeton, mot de passe) dans le dépôt, les tickets ou les logs.
+- Aucune donnée personnelle ou financière.
+- Les notes de travail privées vont dans `_notes/`, ignoré par Git.
+
+## Licence
+
+- Code : [MIT](../LICENSE).
+- Assets (modèles, textures, sons) : à définir avant l'ajout des premiers assets.
