@@ -25,7 +25,7 @@ Le dépôt est **public**.
 
 - Aucun secret (clé API, jeton, mot de passe) dans le dépôt, les tickets ou les logs.
 - Aucune donnée personnelle ou financière.
-- Les notes de travail privées vont dans `_notes/`, ignoré par Git.
+- Les notes de travail privées vont dans `_notes/`, ignoré par Git. Elles peuvent servir de contexte, mais ne sont jamais recopiées telles quelles dans un fichier versionné.
 
 ## Licence
 
