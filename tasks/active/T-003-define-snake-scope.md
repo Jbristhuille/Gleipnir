@@ -24,8 +24,10 @@ Définir ce qu'est le Snake terminé, et trancher les choix de base qui conditio
 
 ## Critères de validation
 
-Chaque choix a été discuté et validé par l'humain. Le périmètre retenu est décrit dans `docs/games/snake.md`, référencé depuis le sommaire de la documentation, avec des critères permettant de dire sans ambiguïté que le jeu est terminé. Les besoins qui en découlent pour le moteur sont identifiés, et les premiers tickets de développement sont créés dans le backlog.
+Chaque choix a été discuté et validé par l'humain. Le périmètre retenu est décrit dans `docs/games/snake.md`, référencé depuis le sommaire de la documentation, avec des critères permettant de dire sans ambiguïté que le jeu est terminé. Les besoins qui en découlent pour le moteur sont identifiés.
 
 ## Notes
 
 À choix équivalent pour le joueur, on préfère l'option qui demande le moins au moteur. L'affichage de texte mérite une attention particulière : wgpu n'en fournit pas, ce serait donc un chantier à part entière.
+
+Le découpage en tickets de développement fait l'objet de T-009.
