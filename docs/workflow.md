@@ -62,6 +62,16 @@ Il n'existe volontairement pas de champ distinct pour les sous-tâches. Qu'un ti
 
 Le lien est écrit uniquement dans le ticket qui attend. En l'ouvrant, on voit ainsi tout ce qui le bloque, sans risque que deux fichiers se contredisent. En contrepartie, un ticket n'indique pas ceux qu'il bloque lui-même : il faut chercher son identifiant dans `tasks/` pour les trouver.
 
+### Suivi d'un ticket
+
+Un ticket peut recevoir des commentaires, qui racontent le déroulement du travail : ce qui a été fait, ce qui reste à faire, un blocage, une décision. Ils permettent de reprendre une tâche plus tard sans avoir à reconstituer son histoire.
+
+Ils sont écrits dans le ticket lui-même, dans une section « Suivi » placée à la fin et créée au premier commentaire. Tout ce qui concerne la tâche se lit ainsi au même endroit et se déplace avec elle. Chaque commentaire a pour titre la date, l'heure locale et son auteur, par exemple `### 2026-12-27 14:30 — Claude`. Son contenu est libre et court.
+
+Un nouveau commentaire s'ajoute à la suite des autres, sans les réécrire. Si l'un d'eux est faux ou dépassé, on le corrige dans un nouveau commentaire, ce qui garde une trace fiable de ce qui était su à chaque moment.
+
+L'usage reste volontairement souple : aucun commentaire n'est obligatoire, et Claude en écrit lorsque l'humain le demande. Des règles plus précises pourront être posées si l'expérience en montre le besoin. Les commentaires ne remplacent pas la documentation, où sont reportées les connaissances durables.
+
 ## Rétrospectives
 
 À la fin de chaque jeu, une courte rétrospective fait le point : ce qui a été appris, ce qui a bien fonctionné, les frictions rencontrées par l'humain ou par Claude, et ce qu'il faudrait simplifier ou améliorer. Les améliorations jugées utiles deviennent des tickets. Le format et l'emplacement des rétrospectives seront définis lors de la première d'entre elles.
