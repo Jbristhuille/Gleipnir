@@ -10,6 +10,12 @@ Point d'entrée de la documentation du projet. Elle est la source de vérité su
 - [Conventions](conventions.md) — langue, commits, secrets, licence
 - [Workflow](workflow.md) — cycle d'une tâche, tickets, rétrospectives
 
+## Jeux
+
+Chaque jeu a sa page, qui décrit son périmètre et ce qui permet de le considérer comme terminé.
+
+- [Snake](games/snake.md) — premier jeu, un Snake sur plateau plat affiché en 3D
+
 ## Décisions
 
 Les choix techniques structurants sont consignés dans `decisions/`, à raison d'un fichier court par décision : le contexte, le choix et ses raisons, les options écartées, les conséquences et ce qui amènerait à le revoir. Une décision abandonnée n'est pas effacée : une nouvelle la remplace, et l'ancienne y renvoie.
