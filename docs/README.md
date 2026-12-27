@@ -24,3 +24,4 @@ Les choix techniques structurants sont consignés dans `decisions/`, à raison d
 - [002 — wgpu comme API graphique](decisions/002-wgpu-as-graphics-api.md)
 - [003 — winit pour le fenêtrage et les entrées](decisions/003-winit-for-windowing.md)
 - [004 — glam pour les calculs 3D](decisions/004-glam-for-math.md)
+- [005 — Node.js pour l'outillage](decisions/005-node-for-tooling.md)
