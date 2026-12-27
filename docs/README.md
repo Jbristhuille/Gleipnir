@@ -8,7 +8,7 @@ Point d'entrée de la documentation du projet. Elle est la source de vérité su
 - [Principes](principles.md) — règles durables qui guident les décisions
 - [Architecture](architecture.md) — organisation du dépôt, frontière moteur/jeu, boucle de jeu
 - [Conventions](conventions.md) — langue, commits, secrets, licence
-- [Workflow](workflow.md) — cycle d'une tâche, tickets, rétrospectives
+- [Workflow](workflow.md) — boucle de travail, tickets, rétrospectives
 
 ## Jeux
 

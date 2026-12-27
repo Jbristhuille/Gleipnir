@@ -2,23 +2,47 @@
 
 Ce document décrit la manière dont le travail est organisé et mené sur Gleipnir, par l'humain comme par Claude. Il s'agit d'une **version 0** : volontairement minimale, entièrement manuelle et destinée à évoluer à partir des difficultés réellement rencontrées. Aucun outil n'est nécessaire pour l'appliquer, un éditeur de texte et Git suffisent.
 
-## Le cycle d'une tâche
+## La boucle de travail
 
-Tout commence par un **besoin concret**, le plus souvent issu d'un jeu en cours : une fonctionnalité qui manque au moteur, un défaut à corriger, une mesure à réaliser, une amélioration de la documentation ou de la méthode. Ce besoin est consigné dans un ticket, rangé dans le backlog.
+| Étape | Ce qu'on y fait | Ce que l'humain décide |
+|---|---|---|
+| Besoin | L'humain exprime une demande, notée dans un ticket du backlog, même vague | Ce qui devient une demande |
+| Cadrage | Le ticket passe dans les tâches actives ; on précise l'objectif, les critères et la manière de faire | Les choix, puis le [ticket prêt](#reconnaître-un-ticket-prêt) |
+| Découpage | Si le ticket est trop gros, on en tire des [tickets plus petits](#dépendances-entre-tickets) | La liste des tickets et leur ordre |
+| Réalisation | On avance par petits commits, qui [citent le ticket](conventions.md#commits) | Les détails d'implémentation et chaque commit |
+| Vérification | Claude lance les tests et contrôle chaque critère, puis l'humain relit et re-teste | Si le travail est correct ou à reprendre |
+| Clôture | On reporte les connaissances durables dans la documentation, puis le ticket passe dans les tâches terminées | Si le ticket est terminé |
 
-Lorsqu'on décide de traiter un ticket, on vérifie qu'aucun autre ne le [bloque](#dépendances-entre-tickets), puis il passe dans les tâches actives. Avant de se lancer, on s'assure que l'objectif et les critères de validation sont clairs ; si la tâche implique une décision structurante (choix d'une bibliothèque, changement d'architecture), cette décision est discutée et validée par l'humain avant l'implémentation. On évite d'avoir plus d'une ou deux tâches actives à la fois, pour garder le travail lisible.
+**Demandes.** Claude peut suggérer une idée ou signaler un problème, mais ne crée un ticket que si l'humain le demande.
 
-La réalisation se fait avec Claude ou à la main, par petits commits atomiques. Chaque commit fait référence au ticket concerné, selon le format décrit dans les [conventions](conventions.md), ce qui permet de retrouver tout l'historique d'une tâche avec `git log --grep T-001`.
+**Spécifications.** Elles sont dans le ticket, sans document séparé. Ce qui reste vrai après la tâche va dans la documentation.
 
-Une fois le travail terminé, on vérifie les critères de validation : tests, mesures ou observation directe du résultat selon les cas. Les connaissances durables produites pendant la tâche (une décision, une règle, un fonctionnement à connaître) sont reportées dans la documentation, car le ticket n'a pas vocation à rester la référence. Le ticket est enfin déplacé dans les tâches terminées.
+**Implémentation.** Claude présente sa manière de faire et la fait valider avant de coder. Si un nouveau choix apparaît en cours de route, il s'arrête et demande.
+
+**Vérification.** Claude dit ce qu'il a vérifié, ce qu'il n'a pas pu vérifier et comment re-tester. La revue de l'humain est systématique. En cas de problème, on revient à la réalisation.
+
+**Clôture.** Elle est toujours validée à part, après le dernier commit de réalisation.
+
+On évite d'avoir plus d'une ou deux tâches actives à la fois.
+
+## Reconnaître un ticket prêt
+
+- **Compréhensible seul** : le ticket et les pages qu'il cite suffisent pour commencer dans une nouvelle session.
+- **Vérifiable** : il a un seul objectif, et chaque critère se contrôle par un test, une mesure ou une observation.
+- **Tranché** : les choix importants et la manière de faire sont validés par l'humain.
+- **Non bloqué** : les tickets dont il dépend sont terminés.
+
+On le vérifie au moment de prendre le ticket ; aucun dossier ni champ ne l'indique.
 
 ## Proportionner l'effort
 
-Toutes les modifications ne méritent pas un ticket. Une correction de faute de frappe, un ajustement mineur ou une modification évidente peuvent être faits directement, avec un simple commit. Un ticket devient utile dès qu'il y a un objectif à préciser, une décision à prendre, des critères de réussite à vérifier ou un travail qui s'étale sur plusieurs sessions.
+Une correction évidente ou mineure se fait sans ticket, avec un simple commit. Un ticket devient utile dès qu'il y a un objectif à préciser, une décision à prendre, des critères à vérifier ou un travail sur plusieurs sessions.
+
+Pour une petite tâche, quelques phrases suffisent dans le ticket et le cadrage tient en un échange. Les validations humaines, elles, restent les mêmes.
 
 ## Les rôles de l'humain et de Claude
 
-Claude peut proposer des tâches, rédiger les tickets, implémenter, tester et mettre à jour la documentation. L'humain reste décisionnaire : il valide les décisions importantes et chaque commit avant sa création, et se charge lui-même de pousser vers GitHub.
+Claude peut suggérer des tâches, rédiger les tickets demandés, implémenter, tester et mettre à jour la documentation. L'humain reste décisionnaire : il initie chaque demande, valide les décisions importantes, les détails d'implémentation et chaque commit avant sa création, et se charge lui-même de pousser vers GitHub.
 
 Le workflow est conçu pour que l'humain puisse tout faire seul : chaque étape repose sur des fichiers texte et des commandes Git ordinaires.
 
@@ -30,8 +54,8 @@ Les tickets sont des fichiers Markdown rangés dans le dossier `tasks/`, à la r
 
 | Dossier | État |
 |---|---|
-| `tasks/backlog/` | Besoin identifié, pas encore commencé |
-| `tasks/active/` | En cours de réalisation |
+| `tasks/backlog/` | Pas encore commencé, ou en attente d'autres tickets |
+| `tasks/active/` | En cours, du cadrage à la vérification |
 | `tasks/done/` | Terminé et validé |
 
 Changer l'état d'un ticket revient donc à déplacer son fichier, de préférence avec `git mv` pour conserver l'historique. Ce choix rend l'avancement visible d'un coup d'œil dans n'importe quel explorateur de fichiers. Son inconvénient est qu'un déplacement peut casser les liens pointant vers le ticket : il faut les vérifier lors du déplacement.
