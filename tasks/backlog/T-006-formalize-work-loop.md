@@ -3,6 +3,7 @@ id: T-006
 title: Formaliser la boucle de travail
 area: workflow
 created: 2026-12-27
+blocked_by: [T-004, T-005]
 ---
 
 ## Contexte
@@ -19,4 +20,4 @@ La boucle a été validée par l'humain et intégrée à `docs/workflow.md`, san
 
 ## Notes
 
-Cette tâche s'appuie sur les sous-tâches et dépendances (T-004) et sur les commentaires (T-005), à traiter avant elle. Le passage du périmètre du Snake (T-003) à son découpage (T-009) en sera la première mise à l'épreuve.
+La boucle s'appuie sur les dépendances entre tickets (T-004) et sur les commentaires (T-005). Le passage du périmètre du Snake (T-003) à son découpage (T-009) en sera la première mise à l'épreuve.

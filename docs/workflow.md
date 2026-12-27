@@ -6,7 +6,7 @@ Ce document décrit la manière dont le travail est organisé et mené sur Gleip
 
 Tout commence par un **besoin concret**, le plus souvent issu d'un jeu en cours : une fonctionnalité qui manque au moteur, un défaut à corriger, une mesure à réaliser, une amélioration de la documentation ou de la méthode. Ce besoin est consigné dans un ticket, rangé dans le backlog.
 
-Lorsqu'on décide de traiter un ticket, il passe dans les tâches actives. Avant de se lancer, on s'assure que l'objectif et les critères de validation sont clairs ; si la tâche implique une décision structurante (choix d'une bibliothèque, changement d'architecture), cette décision est discutée et validée par l'humain avant l'implémentation. On évite d'avoir plus d'une ou deux tâches actives à la fois, pour garder le travail lisible.
+Lorsqu'on décide de traiter un ticket, on vérifie qu'aucun autre ne le [bloque](#dépendances-entre-tickets), puis il passe dans les tâches actives. Avant de se lancer, on s'assure que l'objectif et les critères de validation sont clairs ; si la tâche implique une décision structurante (choix d'une bibliothèque, changement d'architecture), cette décision est discutée et validée par l'humain avant l'implémentation. On évite d'avoir plus d'une ou deux tâches actives à la fois, pour garder le travail lisible.
 
 La réalisation se fait avec Claude ou à la main, par petits commits atomiques. Chaque commit fait référence au ticket concerné, selon le format décrit dans les [conventions](conventions.md), ce qui permet de retrouver tout l'historique d'une tâche avec `git log --grep T-001`.
 
@@ -46,9 +46,21 @@ Le nom du fichier associe l'identifiant à un court résumé en anglais, en minu
 
 Un ticket commence par quelques métadonnées en YAML, suivies d'une description en français. Le modèle à copier se trouve dans [tasks/TEMPLATE.md](../tasks/TEMPLATE.md).
 
-Les métadonnées se limitent à l'identifiant, au titre, au domaine concerné (par exemple `engine`, `snake`, `docs` ou `workflow`) et à la date de création. Le corps du ticket décrit le contexte, l'objectif et surtout les **critères de validation**, qui permettent de savoir sans ambiguïté quand la tâche est terminée.
+Les métadonnées se limitent à l'identifiant, au titre, au domaine concerné (par exemple `engine`, `snake`, `docs` ou `workflow`), à la date de création et aux tickets bloquants. Le corps du ticket décrit le contexte, l'objectif et surtout les **critères de validation**, qui permettent de savoir sans ambiguïté quand la tâche est terminée.
 
-Ce format est volontairement minimal. D'autres champs (dépendances, version cible, priorité) pourront être ajoutés lorsqu'un besoin réel se présentera.
+Ce format est volontairement minimal. D'autres champs (version cible, priorité) pourront être ajoutés lorsqu'un besoin réel se présentera.
+
+### Dépendances entre tickets
+
+Le champ `blocked_by` liste les tickets qui doivent être terminés avant celui-ci, par exemple `blocked_by: [T-011, T-012]`. Une liste vide, `[]`, signifie que rien ne le bloque.
+
+Une seule règle s'applique : **on ne travaille sur un ticket que si tous ceux de son `blocked_by` sont dans `tasks/done/`.** Le blocage n'est donc pas un état à tenir à jour, il se déduit de l'emplacement des fichiers. Si un blocage apparaît en cours de route, on ajoute le ticket concerné à la liste et la tâche retourne dans le backlog. Deux tickets ne peuvent pas s'attendre l'un l'autre, directement ou par l'intermédiaire d'autres tickets : s'ils sont inséparables, on les fusionne.
+
+Le même champ sert à découper un sujet encore vague. On ouvre le ticket, on en discute, puis on en tire des tickets plus précis, ajoutés à son `blocked_by`. Le ticket d'origine retourne dans le backlog pendant qu'ils avancent. Une fois qu'ils sont terminés, on le reprend pour vérifier que son objectif est atteint, puis on le clôture ou on en tire de nouveaux tickets.
+
+Il n'existe volontairement pas de champ distinct pour les sous-tâches. Qu'un ticket soit un morceau d'un sujet ou un simple prérequis, la conséquence est la même : l'autre attend. Si la nuance est utile, une phrase dans le ticket suffit.
+
+Le lien est écrit uniquement dans le ticket qui attend. En l'ouvrant, on voit ainsi tout ce qui le bloque, sans risque que deux fichiers se contredisent. En contrepartie, un ticket n'indique pas ceux qu'il bloque lui-même : il faut chercher son identifiant dans `tasks/` pour les trouver.
 
 ## Rétrospectives
 

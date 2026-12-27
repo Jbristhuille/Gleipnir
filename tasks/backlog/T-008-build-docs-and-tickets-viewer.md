@@ -3,6 +3,7 @@ id: T-008
 title: Poser les bases de l'outil de visualisation de la documentation et des tickets
 area: tools
 created: 2026-12-27
+blocked_by: [T-004, T-005]
 ---
 
 ## Contexte
@@ -19,6 +20,6 @@ Le périmètre et la technologie ont été validés par l'humain avant l'implém
 
 ## Notes
 
-Les fichiers Markdown restent la seule source de vérité : l'outil ne possède aucune donnée propre, et le projet doit rester utilisable sans lui. Une première version en lecture seule semble suffisante. Les formats définis par T-004 et T-005 sont à fixer avant l'implémentation. Des outils existants sont à comparer avant d'en écrire un.
+Les fichiers Markdown restent la seule source de vérité : l'outil ne possède aucune donnée propre, et le projet doit rester utilisable sans lui. Une première version en lecture seule semble suffisante. L'outil s'appuie sur les formats définis par T-004 et T-005. Des outils existants sont à comparer avant d'en écrire un.
 
 L'emplacement de l'outil dans le dépôt est à décider, l'architecture actuelle n'en prévoyant pas. Cette tâche ne bloque pas le développement du Snake.

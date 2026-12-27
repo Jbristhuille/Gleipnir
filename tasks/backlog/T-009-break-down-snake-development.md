@@ -3,6 +3,7 @@ id: T-009
 title: Découper le développement du Snake
 area: snake
 created: 2026-12-27
+blocked_by: [T-003, T-004, T-006]
 ---
 
 ## Contexte
@@ -19,4 +20,4 @@ Les tickets sont créés dans le backlog et validés par l'humain. Chacun a un o
 
 ## Notes
 
-Cette tâche est bloquée par le périmètre du Snake (T-003), le format des dépendances (T-004) et la boucle de travail (T-006). Conformément aux principes, le découpage vise un résultat visible le plus tôt possible, et rien n'entre dans le moteur sans que le Snake en ait besoin.
+Conformément aux principes, le découpage vise un résultat visible le plus tôt possible, et rien n'entre dans le moteur sans que le Snake en ait besoin.

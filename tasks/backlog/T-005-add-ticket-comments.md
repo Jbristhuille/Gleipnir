@@ -3,6 +3,7 @@ id: T-005
 title: Mettre en place les commentaires de ticket
 area: workflow
 created: 2026-12-27
+blocked_by: []
 ---
 
 ## Contexte

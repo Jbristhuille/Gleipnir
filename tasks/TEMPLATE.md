@@ -3,6 +3,7 @@ id: T-000
 title: Titre court de la tâche
 area: engine
 created: 2026-01-01
+blocked_by: []
 ---
 
 ## Contexte

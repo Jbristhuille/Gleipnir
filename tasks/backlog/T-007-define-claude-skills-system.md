@@ -3,6 +3,7 @@ id: T-007
 title: Poser les bases d'un système de skills pour Claude
 area: workflow
 created: 2026-12-27
+blocked_by: [T-006]
 ---
 
 ## Contexte
@@ -19,4 +20,4 @@ Les règles ont été validées par l'humain et sont décrites dans la documenta
 
 ## Notes
 
-La documentation reste la source de vérité : un skill devrait y renvoyer plutôt que la recopier. Selon le principe « AI-first, Human-capable », toute procédure confiée à un skill doit rester réalisable sans Claude. Il est préférable de traiter cette tâche après la boucle de travail (T-006), qui fera apparaître les procédures à couvrir.
+La documentation reste la source de vérité : un skill devrait y renvoyer plutôt que la recopier. Selon le principe « AI-first, Human-capable », toute procédure confiée à un skill doit rester réalisable sans Claude. La boucle de travail (T-006) fera apparaître les procédures à couvrir.
