@@ -14,7 +14,8 @@ _notes/
 .DS_Store
 Thumbs.db
 desktop.ini
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .idea/
 *.swp
 
