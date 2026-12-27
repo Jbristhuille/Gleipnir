@@ -1,4 +1,4 @@
-# winit pour le fenêtrage et les entrées
+# Fenêtrage et entrées : winit
 
 Décision validée le 2026-12-24, dans le cadre du ticket T-001.
 

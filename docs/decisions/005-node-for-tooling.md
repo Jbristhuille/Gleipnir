@@ -1,4 +1,4 @@
-# Node.js pour l'outillage
+# Outillage : Node.js
 
 Décision validée le 2026-12-27, dans le cadre du ticket T-008.
 

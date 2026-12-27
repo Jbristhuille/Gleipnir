@@ -1,4 +1,4 @@
-# glam pour les calculs 3D
+# Calculs 3D : glam
 
 Décision validée le 2026-12-24, dans le cadre du ticket T-001.
 

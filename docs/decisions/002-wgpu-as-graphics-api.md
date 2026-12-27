@@ -1,4 +1,4 @@
-# wgpu comme API graphique
+# API graphique : wgpu
 
 Décision validée le 2026-12-24, dans le cadre du ticket T-001.
 

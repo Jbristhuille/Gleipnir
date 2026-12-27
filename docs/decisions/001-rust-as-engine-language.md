@@ -1,4 +1,4 @@
-# Rust comme langage du moteur
+# Langage du moteur : Rust
 
 Décision validée le 2026-12-24, dans le cadre du ticket T-001.
 
