@@ -16,6 +16,10 @@ Chaque jeu a sa page, qui décrit son périmètre et ce qui permet de le consid�
 
 - [Snake](games/snake.md) — premier jeu, un Snake sur plateau plat affiché en 3D
 
+## Outils
+
+- [Outil de visualisation](tools/viewer.md) — parcourir la documentation et les tickets dans un navigateur
+
 ## Décisions
 
 Les choix techniques structurants sont consignés dans `decisions/`, à raison d'un fichier court par décision : le contexte, le choix et ses raisons, les options écartées, les conséquences et ce qui amènerait à le revoir. Une décision abandonnée n'est pas effacée : une nouvelle la remplace, et l'ancienne y renvoie.

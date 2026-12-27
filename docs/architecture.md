@@ -14,10 +14,13 @@ Gleipnir/
 ├── games/
 │   └── snake/        # un jeu, un programme qui utilise le moteur
 ├── docs/
+├── tools/            # outils de développement, indépendants du moteur
 └── tasks/
 ```
 
 Le moteur forme une seule bibliothèque, organisée en modules. Il ne sera découpé en plusieurs bibliothèques que si sa taille ou son temps de compilation le justifie.
+
+Le dossier `tools/` contient les outils qui accompagnent le développement, comme l'[outil de visualisation](tools/viewer.md). Ils ne font pas partie du workspace Cargo, et ni le moteur ni les jeux n'en dépendent.
 
 Les jeux dépendent du moteur, jamais l'inverse. Ils ne déclarent ni wgpu ni winit dans leurs dépendances, et le moteur ne les expose pas dans son interface publique : le compilateur empêche ainsi un jeu de les utiliser par mégarde.
 

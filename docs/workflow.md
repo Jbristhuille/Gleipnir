@@ -36,6 +36,8 @@ Les tickets sont des fichiers Markdown rangés dans le dossier `tasks/`, à la r
 
 Changer l'état d'un ticket revient donc à déplacer son fichier, de préférence avec `git mv` pour conserver l'historique. Ce choix rend l'avancement visible d'un coup d'œil dans n'importe quel explorateur de fichiers. Son inconvénient est qu'un déplacement peut casser les liens pointant vers le ticket : il faut les vérifier lors du déplacement.
 
+L'[outil de visualisation](tools/viewer.md) présente ces états sous forme de tableau. Il est facultatif.
+
 ### Identifiant et nom de fichier
 
 Chaque ticket reçoit un identifiant unique et définitif, de la forme `T-001`, `T-002`, etc. La numérotation est globale à tout le dépôt. Pour attribuer un nouvel identifiant, on prend le numéro le plus élevé existant, tous dossiers confondus, et on l'incrémente.
