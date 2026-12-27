@@ -17,3 +17,6 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Dépendances npm
+node_modules/

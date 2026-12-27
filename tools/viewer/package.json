@@ -1,0 +1,13 @@
+{
+  "name": "gleipnir-viewer",
+  "description": "Local read-only viewer for the project documentation and tickets",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
