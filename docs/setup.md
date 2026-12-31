@@ -45,3 +45,11 @@ Elles se lancent depuis la racine du dépôt.
 | `cargo clippy` | Signale les erreurs probables et les maladresses |
 
 Les programmes compilés se trouvent dans `target/debug/` ou, en version optimisée, dans `target/release/`. Ce dossier n'est pas versionné et peut être supprimé sans risque : Cargo le recrée.
+
+## Lancer et déboguer depuis VS Code
+
+VS Code propose d'installer les deux extensions recommandées à l'ouverture du dépôt : `rust-analyzer`, qui aide à écrire le code, et C/C++ de Microsoft, qui sait aussi déboguer les programmes Rust compilés sous Windows. Elles sont facultatives, la ligne de commande suffit pour travailler.
+
+Dans l'onglet « Exécuter et déboguer », choisir le profil « Snake », puis le lancer avec F5. Le jeu est recompilé si le code a changé, puis démarre. Un clic dans la marge, à gauche d'un numéro de ligne, pose un point d'arrêt : l'exécution s'y interrompt et les variables sont consultables, dans le jeu comme dans le moteur.
+
+Si la compilation échoue, les erreurs apparaissent dans le panneau « Problèmes ». VS Code peut alors proposer de lancer quand même le jeu, dans sa version précédente : il vaut mieux refuser. Le réglage `debug.onTaskErrors`, à la valeur `showErrors`, évite la question.
