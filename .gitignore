@@ -21,3 +21,6 @@ desktop.ini
 
 # Dépendances npm
 node_modules/
+
+# Compilation Rust
+/target/
