@@ -1,0 +1,17 @@
+SNAKE
+
+Extraire tout le dossier, puis lancer snake.exe. Il n'y a rien à installer.
+
+Au premier lancement, Windows peut afficher « Windows a protégé votre
+ordinateur » : le jeu est fait par un particulier et n'est pas signé.
+Cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
+
+Flèches ou ZQSD : diriger le serpent
+Entrée          : jouer, ou rejouer
+Espace          : pause
+Échap           : quitter
+
+Il faut Windows 10 ou 11, et des pilotes graphiques à jour.
+
+Code source : https://github.com/Jbristhuille/Gleipnir
+Les licences du jeu et de ses composants sont dans le dossier « licences ».

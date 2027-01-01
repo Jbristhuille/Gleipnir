@@ -22,6 +22,15 @@
       "environment": [{ "name": "GLEIPNIR_PROFILE", "value": "target/profile.csv" }]
     },
     {
+      "name": "Snake (package as zip)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/tools/package.js",
+      "args": ["snake"],
+      "console": "integratedTerminal"
+    },
+    {
       "name": "Viewer (docs & tickets)",
       "type": "node",
       "request": "launch",

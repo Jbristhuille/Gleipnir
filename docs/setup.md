@@ -50,6 +50,16 @@ Par défaut, rien n'est affiché ni enregistré. Les variables `GLEIPNIR_FPS` et
 
 Les programmes compilés se trouvent dans `target/debug/` ou, en version optimisée, dans `target/release/`. Ce dossier n'est pas versionné et peut être supprimé sans risque : Cargo le recrée.
 
+## Partager un jeu
+
+`node tools/package.js snake` produit `target/package/snake.zip`, à envoyer tel quel, par exemple sur Discord. Dans VS Code, le profil « Snake (package as zip) » de l'onglet « Exécuter et déboguer » fait de même. Il faut avoir installé [Node.js](tools/viewer.md#installation).
+
+Le zip contient le jeu, un `LISEZMOI.txt` pour le joueur et les licences. Rien n'est à installer sur l'autre PC, qui doit être sous Windows 10 ou 11. Cette version n'ouvre pas de terminal : si le jeu ne peut pas démarrer, une fenêtre affiche l'erreur.
+
+Le programme n'est pas signé. Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » : il faut cliquer sur « Informations complémentaires », puis « Exécuter quand même ». Une signature payante ne l'éviterait pas pour quelques testeurs, car Windows se fie surtout à la réputation du programme. Sur certains PC sous Windows 11, le « Contrôle intelligent des applications » peut bloquer le jeu sans laisser ce choix.
+
+Pour qu'un nouveau jeu puisse être partagé, il lui faut son propre `LISEZMOI.txt`, et une icône déclarée comme dans le Snake.
+
 ## Lancer et déboguer depuis VS Code
 
 VS Code propose d'installer les deux extensions recommandées à l'ouverture du dépôt : `rust-analyzer`, qui aide à écrire le code, et C/C++ de Microsoft, qui sait aussi déboguer les programmes Rust compilés sous Windows. Elles sont facultatives, la ligne de commande suffit pour travailler.
