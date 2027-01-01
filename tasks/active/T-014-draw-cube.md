@@ -24,3 +24,16 @@ Afficher un cube en 3D, vu par une caméra orthographique inclinée d'environ 60
 ## Notes
 
 Sans lumière, les faces d'une même couleur se confondraient : une couleur provisoire par face permet de contrôler le résultat, jusqu'à T-024. À cadrer : les conventions d'axes et d'unités, à consigner dans l'architecture car tous les jeux en dépendront.
+
+## Suivi
+
+### 2027-01-01 18:18 — Claude
+
+Choix validés au cadrage :
+
+- **Axes et unités** : X vers la droite, Y vers le haut, Z vers le joueur, une unité par mètre. La convention est décrite dans l'[architecture](../../docs/architecture.md#axes-et-unités).
+- **Caméra** : elle vise le centre du cube, inclinée de 60°. La hauteur visible est fixe et la largeur suit les proportions de la fenêtre. Le cadrage complet du plateau relève de T-015.
+- **Cube** : 1 unité de côté, une couleur provisoire par face. Un tampon de profondeur et l'élimination des faces arrière assurent le masquage.
+- **Code** : calculs dans `camera.rs` et géométrie dans `cube.rs`, sans wgpu, pour être testables. Le cube et la caméra restent fixés dans le moteur jusqu'à T-015. Le shader est un fichier `.wgsl` intégré à la compilation.
+- **Dépendances** : `glam` 0.34.4, et `bytemuck` 1.25.2 pour convertir les données en octets.
+- **Anticrénelage** : aucun pour l'instant, à rediscuter avec le style visuel (T-025).
