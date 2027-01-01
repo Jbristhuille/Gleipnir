@@ -40,7 +40,7 @@ La mise à jour ne dessine rien, et le dessin ne modifie pas l'état du jeu. Cet
 
 ### Décrire l'image
 
-À chaque image, le jeu donne la liste des objets à afficher, avec leur forme, leur position, leur taille et leur couleur. La forme est choisie parmi celles que le moteur connaît, comme le cube ou la sphère : le jeu ne transmet pas la géométrie elle-même, qui reste en mémoire sur la carte graphique.
+Après chaque mise à jour, le jeu donne la liste complète des objets à afficher, avec leur forme, leur position, leur taille et leur couleur. La forme est choisie parmi celles que le moteur connaît, comme le cube ou la sphère : le jeu ne transmet pas la géométrie elle-même, qui reste en mémoire sur la carte graphique.
 
 Le moteur ne conserve donc pas de scène que le jeu devrait tenir à jour, ce qui évite d'avoir deux versions du même état et de les voir diverger. Cette approche convient à quelques centaines d'objets. Pour un monde contenant des dizaines de milliers d'éléments immobiles, une scène persistante pourra la compléter, lorsqu'un jeu en aura besoin.
 
@@ -68,6 +68,10 @@ Après un long blocage, le rattrapage est limité : le moteur abandonne une part
 
 ### Interpolation
 
-L'affichage n'étant pas synchronisé avec les mises à jour, dessiner directement le dernier état connu rendrait les mouvements saccadés. Au moment du dessin, le moteur fournit donc au jeu une valeur entre 0 et 1, qui situe l'image entre les deux dernières mises à jour. Le jeu conserve la position précédente et la position actuelle de ce qui bouge, et affiche une position intermédiaire.
+L'affichage n'étant pas synchronisé avec les mises à jour, dessiner directement le dernier état connu rendrait les mouvements saccadés. Le moteur garde donc les deux dernières scènes décrites par le jeu, et affiche à chaque image un état intermédiaire. Le jeu n'a pas à s'en occuper.
+
+Pour relier un objet d'une scène à la suivante, le moteur s'appuie sur un **identifiant** que le jeu donne à tout ce qui bouge. La position et la taille de ces objets sont interpolées, ainsi que la caméra. Un objet sans identifiant, ou absent de la scène précédente, s'affiche directement à sa place. Un objet qui doit sauter d'un endroit à un autre ne garde donc pas son identifiant.
+
+Le moteur ne retient ces deux scènes que pour les comparer : le jeu décrit toujours tout, et n'a rien à tenir à jour de son côté.
 
 En contrepartie, l'affichage a jusqu'à une mise à jour de retard sur la simulation, soit environ 17 ms.
