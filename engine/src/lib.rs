@@ -3,6 +3,7 @@
 mod camera;
 mod clock;
 mod cube;
+mod frame_rate;
 mod game;
 mod interpolation;
 mod renderer;

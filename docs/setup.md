@@ -40,9 +40,12 @@ Elles se lancent depuis la racine du dépôt.
 |---|---|
 | `cargo run -p snake` | Compile si nécessaire, puis lance le Snake |
 | `cargo run -p snake --release` | Fait de même en version optimisée, plus longue à compiler |
+| `$env:GLEIPNIR_FPS=1; cargo run -p snake` | Affiche dans le titre de la fenêtre le nombre d'images par seconde et le plus long délai entre deux images |
 | `cargo test` | Lance tous les tests |
 | `cargo fmt` | Met en forme le code |
 | `cargo clippy` | Signale les erreurs probables et les maladresses |
+
+La variable `GLEIPNIR_FPS` reste active jusqu'à la fermeture du terminal, ou jusqu'à `$env:GLEIPNIR_FPS=0`. Elle s'écrit ainsi dans PowerShell, et s'applique à tous les jeux.
 
 Les programmes compilés se trouvent dans `target/debug/` ou, en version optimisée, dans `target/release/`. Ce dossier n'est pas versionné et peut être supprimé sans risque : Cargo le recrée.
 

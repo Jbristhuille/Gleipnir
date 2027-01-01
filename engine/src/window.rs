@@ -1,6 +1,11 @@
 //! Window and main loop. This is the only module that knows about winit.
 
-use std::{error::Error, sync::Arc, time::Instant};
+use std::{
+    env,
+    error::Error,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use winit::{
     application::ApplicationHandler,
@@ -11,8 +16,12 @@ use winit::{
 };
 
 use crate::{
-    clock::Clock, game::Game, interpolation::SceneHistory, renderer::Renderer, scene::Scene,
+    clock::Clock, frame_rate::FrameRateMeter, game::Game, interpolation::SceneHistory,
+    renderer::Renderer, scene::Scene,
 };
+
+/// Set this environment variable to 1 to show the frame rate in the window title.
+const SHOW_FPS_VARIABLE: &str = "GLEIPNIR_FPS";
 
 /// What a game chooses about its window.
 pub struct WindowConfig {
@@ -51,11 +60,14 @@ struct App<G> {
 /// A game running in its window.
 struct Session<G> {
     window: Arc<Window>,
+    title: String,
     renderer: Renderer,
     game: G,
     history: SceneHistory,
     clock: Clock,
     last_image: Instant,
+    /// Only present when the frame rate is shown.
+    frame_rate: Option<FrameRateMeter>,
 }
 
 impl<G: Game> Session<G> {
@@ -71,17 +83,25 @@ impl<G: Game> Session<G> {
         let mut first_scene = Scene::default();
         game.draw(&mut first_scene);
 
+        let show_fps = env::var(SHOW_FPS_VARIABLE).is_ok_and(|value| value == "1");
+
         Ok(Self {
             window,
+            title: config.title.clone(),
             renderer,
             game,
             history: SceneHistory::new(first_scene),
             clock: Clock::default(),
             last_image: Instant::now(),
+            frame_rate: show_fps.then(FrameRateMeter::default),
         })
     }
 
     fn resize(&mut self, width: u32, height: u32) {
+        if self.renderer.is_minimized() {
+            // The game was paused: that time must be neither simulated nor measured.
+            self.last_image = Instant::now();
+        }
         self.renderer.resize(width, height);
         // Resumes the loop when the window is restored.
         self.window.request_redraw();
@@ -97,6 +117,8 @@ impl<G: Game> Session<G> {
         let now = Instant::now();
         let elapsed = now - self.last_image;
         self.last_image = now;
+        self.show_frame_rate(elapsed);
+
         for _ in 0..self.clock.advance(elapsed) {
             self.game.update();
             self.history.record(|scene| self.game.draw(scene));
@@ -108,6 +130,21 @@ impl<G: Game> Session<G> {
 
         self.window.request_redraw();
         Ok(())
+    }
+
+    /// Counts an image, and updates the title from time to time.
+    fn show_frame_rate(&mut self, elapsed: Duration) {
+        let Some(meter) = &mut self.frame_rate else {
+            return;
+        };
+        if let Some(result) = meter.add_image(elapsed) {
+            self.window.set_title(&format!(
+                "{} — {:.0} FPS (pire image : {:.1} ms)",
+                self.title,
+                result.images_per_second,
+                result.slowest_image.as_secs_f32() * 1000.0
+            ));
+        }
     }
 }
 
