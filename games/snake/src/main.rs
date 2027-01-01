@@ -57,14 +57,24 @@ impl Game for Snake {
             ..
         } = &self.session;
 
+        let palette = match self.session.moment() {
+            Moment::Playing => &drawing::PALETTE,
+            // A message covers the board.
+            Moment::Start | Moment::Lost | Moment::Won => &drawing::DARK_PALETTE,
+        };
+
         scene.camera = drawing::camera();
-        scene.background = drawing::BACKGROUND_COLOR;
-        drawing::add_board(scene);
-        drawing::add_border(scene);
+        scene.background = palette.background;
+        drawing::add_board(scene, palette);
+        drawing::add_border(scene, palette);
         if let Some(food) = glide.food(round) {
-            drawing::add_food(scene, food);
+            drawing::add_food(scene, palette, food);
         }
-        drawing::add_snake(scene, part_ids.iter().copied().zip(glide.snake(round)));
+        drawing::add_snake(
+            scene,
+            palette,
+            part_ids.iter().copied().zip(glide.snake(round)),
+        );
 
         let score = glide.score(round);
         match self.session.moment() {

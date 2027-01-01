@@ -5,15 +5,7 @@ use glam::{Vec2, Vec3, vec2, vec3};
 
 use crate::rules::{BOARD_SIZE, Cell};
 
-pub const BACKGROUND_COLOR: Color = Color::rgb(22, 25, 34);
-
 const TILE_THICKNESS: f32 = 0.2;
-
-const TILE_COLORS: [Color; 2] = [Color::rgb(44, 50, 66), Color::rgb(52, 59, 77)];
-const BORDER_COLOR: Color = Color::rgb(112, 124, 155);
-const HEAD_COLOR: Color = Color::rgb(150, 235, 130);
-const BODY_COLOR: Color = Color::rgb(80, 180, 85);
-const FOOD_COLOR: Color = Color::rgb(240, 95, 50);
 
 const BORDER_THICKNESS: f32 = 0.5;
 /// Low enough not to hide the snake on the nearest row.
@@ -37,6 +29,43 @@ const CONTROLS_SIZE: f32 = 0.024;
 const CONTROLS: &str =
     "Flèches ou ZQSD : diriger  ·  Entrée : jouer  ·  Espace : pause  ·  Échap : quitter";
 
+/// The colors of everything but the texts.
+pub struct Palette {
+    pub background: Color,
+    tiles: [Color; 2],
+    border: Color,
+    head: Color,
+    body: Color,
+    food: Color,
+}
+
+pub const PALETTE: Palette = palette(100);
+/// Makes a message stand out, even above a snake that fills the board.
+pub const DARK_PALETTE: Palette = palette(60);
+
+/// Returns the colors of the game, at a percentage of their usual brightness.
+const fn palette(brightness: u16) -> Palette {
+    const fn scale(component: u8, brightness: u16) -> u8 {
+        (component as u16 * brightness / 100) as u8
+    }
+    const fn color(brightness: u16, red: u8, green: u8, blue: u8) -> Color {
+        Color::rgb(
+            scale(red, brightness),
+            scale(green, brightness),
+            scale(blue, brightness),
+        )
+    }
+
+    Palette {
+        background: color(brightness, 22, 25, 34),
+        tiles: [color(brightness, 44, 50, 66), color(brightness, 52, 59, 77)],
+        border: color(brightness, 112, 124, 155),
+        head: color(brightness, 150, 235, 130),
+        body: color(brightness, 80, 180, 85),
+        food: color(brightness, 240, 95, 50),
+    }
+}
+
 /// Shows the whole board, seen from the front and above.
 pub fn camera() -> Camera {
     Camera {
@@ -47,7 +76,7 @@ pub fn camera() -> Camera {
 }
 
 /// Adds one tile per cell. The top of the board is at a height of zero.
-pub fn add_board(scene: &mut Scene) {
+pub fn add_board(scene: &mut Scene, palette: &Palette) {
     // Nearest rows first: where two tiles meet, the top of the nearer one must win over the side
     // of the other, which is at the same depth.
     for row in (0..BOARD_SIZE).rev() {
@@ -58,14 +87,14 @@ pub fn add_board(scene: &mut Scene) {
                 position: board_position(vec2(column as f32, row as f32))
                     - Vec3::Y * TILE_THICKNESS / 2.0,
                 size: vec3(1.0, TILE_THICKNESS, 1.0),
-                color: TILE_COLORS[(row + column) % 2],
+                color: palette.tiles[(row + column) % 2],
             });
         }
     }
 }
 
 /// Adds a low wall on each side of the board, to show that its edges are deadly.
-pub fn add_border(scene: &mut Scene) {
+pub fn add_border(scene: &mut Scene, palette: &Palette) {
     let board = BOARD_SIZE as f32;
     let distance = (board + BORDER_THICKNESS) / 2.0;
     let full_length = board + 2.0 * BORDER_THICKNESS;
@@ -89,28 +118,32 @@ pub fn add_border(scene: &mut Scene) {
                 shape: Shape::Cube,
                 position,
                 size,
-                color: BORDER_COLOR,
+                color: palette.border,
             });
         }
     }
 }
 
 /// Adds the snake, given the identifier and the place of each part, from head to tail.
-pub fn add_snake(scene: &mut Scene, parts: impl Iterator<Item = (ObjectId, Vec2)>) {
+pub fn add_snake(
+    scene: &mut Scene,
+    palette: &Palette,
+    parts: impl Iterator<Item = (ObjectId, Vec2)>,
+) {
     for (index, (id, place)) in parts.enumerate() {
         let (size, color) = if index == 0 {
-            (HEAD_SIZE, HEAD_COLOR)
+            (HEAD_SIZE, palette.head)
         } else {
-            (BODY_SIZE, BODY_COLOR)
+            (BODY_SIZE, palette.body)
         };
         add_cube(scene, Some(id), place, size, color);
     }
 }
 
-pub fn add_food(scene: &mut Scene, cell: Cell) {
+pub fn add_food(scene: &mut Scene, palette: &Palette, cell: Cell) {
     let place = vec2(cell.column as f32, cell.row as f32);
     // No identifier: food must not glide from one place to the next.
-    add_cube(scene, None, place, FOOD_SIZE, FOOD_COLOR);
+    add_cube(scene, None, place, FOOD_SIZE, palette.food);
 }
 
 pub fn add_score(scene: &mut Scene, score: usize) {
@@ -181,7 +214,7 @@ mod tests {
     #[test]
     fn board_is_centered_and_has_one_tile_per_cell() {
         let mut scene = Scene::default();
-        add_board(&mut scene);
+        add_board(&mut scene, &PALETTE);
 
         assert_eq!(scene.objects().len(), 16 * 16);
         let sum: Vec3 = scene.objects().iter().map(|tile| tile.position).sum();
@@ -191,7 +224,7 @@ mod tests {
     #[test]
     fn border_surrounds_the_board_without_covering_it() {
         let mut scene = Scene::default();
-        add_border(&mut scene);
+        add_border(&mut scene, &PALETTE);
 
         let is_covered = |x: f32, z: f32| {
             scene.objects().iter().any(|wall| {

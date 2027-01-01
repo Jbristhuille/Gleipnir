@@ -52,7 +52,7 @@ L'interface se superpose au plateau, qui reste visible derrière elle. Elle est 
 | Pause | « PAUSE » et le score |
 | Fin de partie | « PERDU » ou « GAGNÉ » et le score final |
 
-Une défaite s'annonce environ 0,1 seconde après le choc : jusque-là, un virage de dernière instant peut encore l'éviter.
+Hors d'une partie en cours, le plateau est assombri pour que le message reste lisible, même sur un serpent qui remplit la grille. Une défaite s'annonce environ 0,1 seconde après le choc : jusque-là, un virage de dernière instant peut encore l'éviter.
 
 Une ligne discrète rappelle les contrôles en bas de l'écran. Elle est identique et présente en permanence, à tous les moments du jeu.
 
