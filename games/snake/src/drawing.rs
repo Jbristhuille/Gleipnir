@@ -167,8 +167,8 @@ pub fn add_message(scene: &mut Scene, message: &str) {
     });
 }
 
-/// Adds the score of a round that is over, under the message.
-pub fn add_final_score(scene: &mut Scene, score: usize) {
+/// Adds the score under the message.
+pub fn add_message_score(scene: &mut Scene, score: usize) {
     scene.add_text(Text {
         content: format!("Score : {score}"),
         anchor: Anchor::Center,

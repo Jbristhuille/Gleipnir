@@ -14,6 +14,7 @@ pub enum Moment {
     /// The first round is ready, and waits for the player.
     Start,
     Playing,
+    Paused,
     Lost,
     Won,
 }
@@ -47,18 +48,35 @@ impl Session {
         self.moment
     }
 
-    /// Starts the first round, or a new one once the last is over. Ignored during a round.
+    /// Starts the first round, or a new one once the last is over. Ignored during a round,
+    /// even paused.
     pub fn play(&mut self) {
         match self.moment {
             Moment::Start => {}
-            Moment::Playing => return,
+            Moment::Playing | Moment::Paused => return,
             // The new snake gets new identifiers: it must not glide from the place of the old one.
             Moment::Lost | Moment::Won => *self = Self::new(self.rng.fork()),
         }
         self.moment = Moment::Playing;
     }
 
-    /// Asks for a turn. Ignored outside of a round.
+    /// Stops a round being played, until the player resumes it.
+    pub fn pause(&mut self) {
+        if self.moment == Moment::Playing {
+            self.moment = Moment::Paused;
+        }
+    }
+
+    /// Pauses the round, or resumes it exactly where it was. Ignored outside of a round.
+    pub fn toggle_pause(&mut self) {
+        match self.moment {
+            Moment::Playing => self.moment = Moment::Paused,
+            Moment::Paused => self.moment = Moment::Playing,
+            Moment::Start | Moment::Lost | Moment::Won => {}
+        }
+    }
+
+    /// Asks for a turn. Ignored when the snake is not moving.
     pub fn turn(&mut self, direction: Direction) {
         if self.moment == Moment::Playing {
             self.glide
@@ -185,6 +203,68 @@ mod tests {
         let before = snake(&session);
         session.play();
         assert_eq!(snake(&session), before);
+    }
+
+    /// Places of the snake after each of the next updates.
+    fn next_places(session: &mut Session) -> Vec<Vec<Vec2>> {
+        let updates = 0..20;
+        updates
+            .map(|_| {
+                session.update();
+                snake(session)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn paused_round_resumes_exactly_where_it_was() {
+        let [mut paused, mut uninterrupted] = [start(), start()];
+        for session in [&mut paused, &mut uninterrupted] {
+            session.play();
+            for _ in 0..10 {
+                session.update();
+            }
+            // Still waiting for the next cell when the pause begins.
+            session.turn(Direction::Up);
+        }
+
+        paused.toggle_pause();
+        assert_eq!(paused.moment(), Moment::Paused);
+        let before = snake(&paused);
+        for _ in 0..LONG_TIME {
+            paused.update();
+        }
+        assert_eq!(snake(&paused), before);
+
+        // Neither of these keys has an effect during the pause.
+        paused.turn(Direction::Left);
+        paused.play();
+        assert_eq!(paused.moment(), Moment::Paused);
+
+        paused.toggle_pause();
+        assert_eq!(paused.moment(), Moment::Playing);
+        assert_eq!(next_places(&mut paused), next_places(&mut uninterrupted));
+    }
+
+    #[test]
+    fn losing_focus_pauses_without_ever_resuming() {
+        let mut session = start();
+        session.play();
+        session.pause();
+        assert_eq!(session.moment(), Moment::Paused);
+        session.pause();
+        assert_eq!(session.moment(), Moment::Paused);
+    }
+
+    #[test]
+    fn pause_is_ignored_outside_of_a_round() {
+        for mut session in [start(), lost(), won()] {
+            let moment = session.moment();
+            session.pause();
+            assert_eq!(session.moment(), moment);
+            session.toggle_pause();
+            assert_eq!(session.moment(), moment);
+        }
     }
 
     #[test]

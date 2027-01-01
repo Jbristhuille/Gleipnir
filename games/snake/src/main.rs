@@ -39,12 +39,16 @@ impl Game for Snake {
             match key {
                 KeyCode::Escape => context.quit(),
                 KeyCode::Enter => self.session.play(),
+                KeyCode::Space => self.session.toggle_pause(),
                 _ => {
                     if let Some(direction) = direction_of(*key) {
                         self.session.turn(direction);
                     }
                 }
             }
+        }
+        if context.has_lost_focus() {
+            self.session.pause();
         }
         self.session.update();
     }
@@ -60,7 +64,7 @@ impl Game for Snake {
         let palette = match self.session.moment() {
             Moment::Playing => &drawing::PALETTE,
             // A message covers the board.
-            Moment::Start | Moment::Lost | Moment::Won => &drawing::DARK_PALETTE,
+            Moment::Start | Moment::Paused | Moment::Lost | Moment::Won => &drawing::DARK_PALETTE,
         };
 
         scene.camera = drawing::camera();
@@ -80,13 +84,17 @@ impl Game for Snake {
         match self.session.moment() {
             Moment::Start => drawing::add_message(scene, "SNAKE"),
             Moment::Playing => drawing::add_score(scene, score),
+            Moment::Paused => {
+                drawing::add_message(scene, "PAUSE");
+                drawing::add_message_score(scene, score);
+            }
             Moment::Lost => {
                 drawing::add_message(scene, "PERDU");
-                drawing::add_final_score(scene, score);
+                drawing::add_message_score(scene, score);
             }
             Moment::Won => {
                 drawing::add_message(scene, "GAGNÉ");
-                drawing::add_final_score(scene, score);
+                drawing::add_message_score(scene, score);
             }
         }
         drawing::add_controls(scene);
