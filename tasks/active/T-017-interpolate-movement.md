@@ -37,3 +37,7 @@ Choix validés :
 - **Caméra** : elle est interpolée aussi.
 - **Code** : `interpolation.rs`, sans winit ni wgpu. L'horloge fournit la valeur entre 0 et 1.
 - **Documentation** : l'[architecture](../../docs/architecture.md#interpolation) est mise à jour en conséquence.
+
+### 2027-01-01 18:55 — Claude
+
+Les identifiants ne sont plus choisis par le jeu : il en demande un au moteur avec `ObjectId::unique()`. Le moteur utilise un compteur, plus simple qu'un UUID et sans risque de doublon, car un identifiant n'a besoin d'être unique que pendant que le jeu tourne.

@@ -70,7 +70,7 @@ Après un long blocage, le rattrapage est limité : le moteur abandonne une part
 
 L'affichage n'étant pas synchronisé avec les mises à jour, dessiner directement le dernier état connu rendrait les mouvements saccadés. Le moteur garde donc les deux dernières scènes décrites par le jeu, et affiche à chaque image un état intermédiaire. Le jeu n'a pas à s'en occuper.
 
-Pour relier un objet d'une scène à la suivante, le moteur s'appuie sur un **identifiant** que le jeu donne à tout ce qui bouge. La position et la taille de ces objets sont interpolées, ainsi que la caméra. Un objet sans identifiant, ou absent de la scène précédente, s'affiche directement à sa place. Un objet qui doit sauter d'un endroit à un autre ne garde donc pas son identifiant.
+Pour relier un objet d'une scène à la suivante, le moteur s'appuie sur un **identifiant** unique. Le jeu en demande un au moteur pour chaque chose qui bouge, lors de sa création, et le conserve avec elle. La position et la taille de ces objets sont interpolées, ainsi que la caméra. Un objet sans identifiant, ou absent de la scène précédente, s'affiche directement à sa place. Un objet qui doit sauter d'un endroit à un autre en reçoit donc un nouveau.
 
 Le moteur ne retient ces deux scènes que pour les comparer : le jeu décrit toujours tout, et n'a rien à tenir à jour de son côté.
 
