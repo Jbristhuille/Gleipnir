@@ -23,3 +23,13 @@ Permettre au jeu d'afficher du texte par-dessus la scène.
 ## Notes
 
 À préciser au cadrage : la manière de placer un texte par rapport aux bords ou au centre de la fenêtre.
+
+## Suivi
+
+### 2027-01-01 22:54 — Claude
+
+Choix validés au cadrage :
+
+- **Placement** : neuf points d'ancrage dans la fenêtre, et un décalage.
+- **Taille** : en proportion du plus petit côté de la fenêtre, comme le décalage.
+- **Police** : Rubik Medium, version 2.100 à graisse fixe, intégrée au moteur.
