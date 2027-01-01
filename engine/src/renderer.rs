@@ -215,6 +215,8 @@ fn choose_config(
 
     // Wait for the screen refresh. This mode is supported everywhere.
     config.present_mode = PresentMode::Fifo;
+    // Prepare a single image ahead: more would delay the effect of the pressed keys.
+    config.desired_maximum_frame_latency = 1;
 
     // With an sRGB format, the card converts our linear colors for the screen.
     let formats = surface.get_capabilities(adapter).formats;
