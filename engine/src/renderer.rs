@@ -63,7 +63,7 @@ impl Renderer {
             camera: Camera {
                 target: Vec3::ZERO,
                 pitch: 60_f32.to_radians(),
-                visible_height: 3.0,
+                visible_area: Vec3::splat(2.0),
             },
             surface,
             config,
