@@ -15,5 +15,5 @@ pub use camera::Camera;
 pub use clock::UPDATE_SECONDS;
 pub use game::Game;
 pub use input::{Context, KeyCode};
-pub use scene::{Color, Object, ObjectId, Scene, Shape};
+pub use scene::{Anchor, Color, Object, ObjectId, Scene, Shape, Text};
 pub use window::{WindowConfig, run};

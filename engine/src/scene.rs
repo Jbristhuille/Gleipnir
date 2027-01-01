@@ -2,7 +2,7 @@
 
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use glam::Vec3;
+use glam::{Vec2, Vec3};
 
 use crate::camera::Camera;
 
@@ -13,6 +13,7 @@ pub struct Scene {
     /// Color of what no object covers. Black by default.
     pub background: Color,
     objects: Vec<Object>,
+    texts: Vec<Text>,
 }
 
 impl Scene {
@@ -24,11 +25,21 @@ impl Scene {
         &self.objects
     }
 
+    /// Adds a text above all the objects, and above the texts already added.
+    pub fn add_text(&mut self, text: Text) {
+        self.texts.push(text);
+    }
+
+    pub fn texts(&self) -> &[Text] {
+        &self.texts
+    }
+
     /// Empties the scene, but keeps its memory for the next one.
     pub(crate) fn clear(&mut self) {
         self.camera = Camera::default();
         self.background = Color::default();
         self.objects.clear();
+        self.texts.clear();
     }
 }
 
@@ -63,6 +74,35 @@ pub struct Object {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Shape {
     Cube,
+}
+
+/// A single line of text, placed relative to the window.
+///
+/// Sizes and distances are fractions of the smallest side of the window: 0.1 is a tenth of it. The
+/// text thus grows with the window, and a line that fits in a square window fits in all of them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Text {
+    pub content: String,
+    /// The point of the window the text is attached to, by the same point of the text.
+    pub anchor: Anchor,
+    /// Moves the text away from its anchor. X goes right and Y goes up.
+    pub offset: Vec2,
+    /// The font size. A line takes up a little more height, to make room for accents.
+    pub size: f32,
+    pub color: Color,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Anchor {
+    TopLeft,
+    Top,
+    TopRight,
+    Left,
+    Center,
+    Right,
+    BottomLeft,
+    Bottom,
+    BottomRight,
 }
 
 /// A color as written in drawing software (sRGB), from 0 to 255 for each component.
@@ -130,10 +170,18 @@ mod tests {
             size: Vec3::ONE,
             color: Color::rgb(0, 0, 0),
         });
+        scene.add_text(Text {
+            content: "text".into(),
+            anchor: Anchor::Center,
+            offset: Vec2::ZERO,
+            size: 0.1,
+            color: Color::rgb(0, 0, 0),
+        });
 
         scene.clear();
 
         assert!(scene.objects().is_empty());
+        assert!(scene.texts().is_empty());
         assert_eq!(scene.camera, Camera::default());
         assert_eq!(scene.background, Color::default());
     }

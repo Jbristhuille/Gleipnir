@@ -56,6 +56,9 @@ impl SceneHistory {
                 None => *object,
             });
         }
+        for text in self.current.texts() {
+            self.shown.add_text(text.clone());
+        }
         &self.shown
     }
 
@@ -91,10 +94,10 @@ fn interpolate_camera(from: &Camera, to: &Camera, interpolation: f32) -> Camera 
 
 #[cfg(test)]
 mod tests {
-    use glam::Vec3;
+    use glam::{Vec2, Vec3};
 
     use super::*;
-    use crate::scene::{Color, Shape};
+    use crate::scene::{Anchor, Color, Shape, Text};
 
     fn object(id: Option<ObjectId>, x: f32) -> Object {
         Object {
@@ -168,6 +171,21 @@ mod tests {
         let mut history = SceneHistory::new(Scene::default());
         history.record(|current| current.background = background);
         assert_eq!(history.at(0.5).background, background);
+    }
+
+    #[test]
+    fn texts_are_the_current_ones() {
+        let text = |content: &str| Text {
+            content: content.into(),
+            anchor: Anchor::Top,
+            offset: Vec2::ZERO,
+            size: 0.1,
+            color: Color::rgb(0, 0, 0),
+        };
+        let mut history = SceneHistory::new(Scene::default());
+        history.record(|current| current.add_text(text("12")));
+        history.record(|current| current.add_text(text("13")));
+        assert_eq!(history.at(0.5).texts(), [text("13")]);
     }
 
     #[test]
