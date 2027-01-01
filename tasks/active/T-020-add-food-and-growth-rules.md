@@ -27,3 +27,16 @@ Des tests automatiques vérifient que :
 ## Notes
 
 Les tests doivent donner le même résultat à chaque exécution, donc maîtriser le hasard. À cadrer : la source de hasard (bibliothèque ou petit générateur maison), la progression de la vitesse et le moment exact où le corps s'allonge.
+
+## Suivi
+
+### 2027-01-01 19:21 — Claude
+
+Choix validés au cadrage :
+
+- **Hasard** : la bibliothèque `fastrand` 2.5.0, dans le Snake seulement. Une graine rend les tests reproductibles.
+- **Nourriture** : tirée parmi la liste des cases libres.
+- **Croissance** : immédiate. Quand la tête entre sur la nourriture, la queue reste en place pendant ce pas.
+- **Score** : déduit de la longueur du serpent, sans être stocké.
+- **Vitesse** : 6 cases par seconde, plus 0,2 par nourriture, plafonnée à 12. À ajuster en jouant, dans T-022.
+- **Victoire** : état `Won`, lorsque le serpent occupe toute la grille.
