@@ -44,6 +44,20 @@ La mise à jour ne dessine rien, et le dessin ne modifie pas l'état du jeu. Cet
 
 Le moteur ne conserve donc pas de scène que le jeu devrait tenir à jour, ce qui évite d'avoir deux versions du même état et de les voir diverger. Cette approche convient à quelques centaines d'objets. Pour un monde contenant des dizaines de milliers d'éléments immobiles, une scène persistante pourra la compléter, lorsqu'un jeu en aura besoin.
 
+## Axes et unités
+
+Le moteur et tous les jeux partagent le même repère :
+
+| Axe | Direction |
+|---|---|
+| X | Vers la droite |
+| Y | Vers le haut |
+| Z | Vers le joueur : ce qui s'éloigne de lui va vers −Z |
+
+Ces directions sont celles d'une caméra placée face à la scène. Il s'agit d'un repère « main droite », identique à celui du format glTF, ce qui évitera de convertir les modèles importés sous cette forme.
+
+Une unité représente un mètre. Un jeu sans échelle réelle peut s'en écarter : dans le Snake, une unité correspond à une case, et le plateau est posé à plat sur les axes X et Z.
+
 ## Boucle de jeu
 
 La simulation avance à **pas fixe** : le jeu est mis à jour 60 fois par seconde de temps simulé, quelle que soit la fréquence d'affichage. Le moteur mesure le temps écoulé, puis effectue autant de mises à jour que nécessaire, parfois aucune, avant de dessiner une image. Les règles avancent ainsi au même rythme sur toutes les machines, et la physique des futurs jeux reposera sur une base stable.
