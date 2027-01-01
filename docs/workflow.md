@@ -15,13 +15,15 @@ Ce document décrit la manière dont le travail est organisé et mené sur Gleip
 
 **Demandes.** Claude peut suggérer une idée ou signaler un problème, mais ne crée un ticket que si l'humain le demande.
 
+**Ouverture.** Le passage d'un ticket dans les tâches actives fait l'objet d'un commit à part, avant le cadrage et la réalisation. Il ne risque ainsi pas d'être mêlé au traitement du ticket.
+
 **Spécifications.** Elles sont dans le ticket, sans document séparé. Ce qui reste vrai après la tâche va dans la documentation.
 
 **Implémentation.** Claude présente sa manière de faire et la fait valider avant de coder. Si un nouveau choix apparaît en cours de route, il s'arrête et demande.
 
 **Vérification.** Claude dit ce qu'il a vérifié, ce qu'il n'a pas pu vérifier et comment re-tester. La revue de l'humain est systématique. En cas de problème, on revient à la réalisation.
 
-**Clôture.** Elle est toujours validée à part, après le dernier commit de réalisation.
+**Clôture.** Elle est toujours validée à part, après le dernier commit de réalisation. Comme l'ouverture, le passage du ticket dans les tâches terminées fait l'objet de son propre commit.
 
 On évite d'avoir plus d'une ou deux tâches actives à la fois.
 
