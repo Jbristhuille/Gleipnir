@@ -23,3 +23,17 @@ Fournir au dessin une valeur d'interpolation entre 0 et 1, et l'utiliser pour fa
 ## Notes
 
 Le glissement du serpent d'une case à l'autre s'étale sur plusieurs mises à jour : il relève du jeu et sera traité dans T-022.
+
+## Suivi
+
+### 2027-01-01 18:51 — Claude
+
+Le cadrage change la répartition prévue par ce ticket : c'est le **moteur** qui interpole, et non le jeu. Chaque jeu n'a ainsi pas à garder deux positions pour tout ce qui bouge. Le reste des critères est inchangé.
+
+Choix validés :
+
+- **Scènes** : le jeu décrit sa scène après chaque mise à jour. Le moteur garde les deux dernières et affiche une scène intermédiaire.
+- **Objets suivis** : un objet mobile porte un identifiant, `id`, unique dans la scène. Sa position et sa taille sont interpolées, pas sa couleur. Un objet sans identifiant, ou qui vient d'apparaître, s'affiche tel quel.
+- **Caméra** : elle est interpolée aussi.
+- **Code** : `interpolation.rs`, sans winit ni wgpu. L'horloge fournit la valeur entre 0 et 1.
+- **Documentation** : l'[architecture](../../docs/architecture.md#interpolation) est mise à jour en conséquence.
