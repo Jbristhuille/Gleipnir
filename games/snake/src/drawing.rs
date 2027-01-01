@@ -25,10 +25,12 @@ const BODY_SIZE: f32 = 0.8;
 const FOOD_SIZE: f32 = 0.5;
 
 const SCORE_COLOR: Color = Color::rgb(255, 255, 255);
+const MESSAGE_COLOR: Color = Color::rgb(255, 220, 120);
 const CONTROLS_COLOR: Color = Color::rgb(150, 160, 185);
 
 // Text sizes are fractions of the smallest side of the window.
 const SCORE_SIZE: f32 = 0.05;
+const MESSAGE_SIZE: f32 = 0.15;
 /// Small enough for the whole line to fit in a square window.
 const CONTROLS_SIZE: f32 = 0.024;
 
@@ -116,6 +118,28 @@ pub fn add_score(scene: &mut Scene, score: usize) {
         content: format!("Score : {score}"),
         anchor: Anchor::TopLeft,
         offset: vec2(0.03, -0.02),
+        size: SCORE_SIZE,
+        color: SCORE_COLOR,
+    });
+}
+
+/// Adds a large text in the middle of the window.
+pub fn add_message(scene: &mut Scene, message: &str) {
+    scene.add_text(Text {
+        content: message.into(),
+        anchor: Anchor::Center,
+        offset: Vec2::ZERO,
+        size: MESSAGE_SIZE,
+        color: MESSAGE_COLOR,
+    });
+}
+
+/// Adds the score of a round that is over, under the message.
+pub fn add_final_score(scene: &mut Scene, score: usize) {
+    scene.add_text(Text {
+        content: format!("Score : {score}"),
+        anchor: Anchor::Center,
+        offset: vec2(0.0, -0.12),
         size: SCORE_SIZE,
         color: SCORE_COLOR,
     });

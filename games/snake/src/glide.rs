@@ -135,12 +135,18 @@ impl Glide {
         self.reached(round).score()
     }
 
+    /// Whether the snake has reached its cells. During a round, it then leaves for the next ones in
+    /// the same update, so this only lasts once the round is over.
+    pub fn is_finished(&self) -> bool {
+        self.progress >= 1.0
+    }
+
     /// Returns the round as of the last cells the snake has fully reached on the screen.
     fn reached<'a>(&'a self, round: &'a Round) -> &'a Round {
-        if self.progress < 1.0 {
-            &self.previous
-        } else {
+        if self.is_finished() {
             round
+        } else {
+            &self.previous
         }
     }
 }

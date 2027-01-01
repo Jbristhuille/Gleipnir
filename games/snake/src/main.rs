@@ -1,17 +1,17 @@
 mod drawing;
 mod glide;
 mod rules;
+mod session;
 mod steering;
 
 use std::error::Error;
 
-use engine::{Context, Game, KeyCode, ObjectId, Scene, WindowConfig};
+use engine::{Context, Game, KeyCode, Scene, WindowConfig};
 use fastrand::Rng;
 
 use crate::{
-    glide::Glide,
-    rules::{Direction, Round},
-    steering::Steering,
+    rules::Direction,
+    session::{Moment, Session},
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
@@ -24,52 +24,61 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 struct Snake {
-    round: Round,
-    steering: Steering,
-    glide: Glide,
-    /// Identifies each part of the snake, from head to tail, so that the engine smooths it.
-    part_ids: Vec<ObjectId>,
+    session: Session,
 }
 
 impl Game for Snake {
     fn new() -> Self {
-        let round = Round::new(Rng::new());
         Self {
-            steering: Steering::new(Direction::Right),
-            glide: Glide::new(&round),
-            part_ids: round.snake().iter().map(|_| ObjectId::unique()).collect(),
-            round,
+            session: Session::new(Rng::new()),
         }
     }
 
     fn update(&mut self, context: &Context) {
         for key in context.pressed_keys() {
-            if *key == KeyCode::Escape {
-                context.quit();
-            }
-            if let Some(direction) = direction_of(*key) {
-                self.glide
-                    .turn(direction, &mut self.round, &mut self.steering);
+            match key {
+                KeyCode::Escape => context.quit(),
+                KeyCode::Enter => self.session.play(),
+                _ => {
+                    if let Some(direction) = direction_of(*key) {
+                        self.session.turn(direction);
+                    }
+                }
             }
         }
-
-        self.glide.update(&mut self.round, &mut self.steering);
-        // The snake changes length from its tail: the other parts keep their identifier.
-        self.part_ids
-            .resize_with(self.round.snake().len(), ObjectId::unique);
+        self.session.update();
     }
 
     fn draw(&self, scene: &mut Scene) {
+        let Session {
+            round,
+            glide,
+            part_ids,
+            ..
+        } = &self.session;
+
         scene.camera = drawing::camera();
         scene.background = drawing::BACKGROUND_COLOR;
         drawing::add_board(scene);
         drawing::add_border(scene);
-        if let Some(food) = self.glide.food(&self.round) {
+        if let Some(food) = glide.food(round) {
             drawing::add_food(scene, food);
         }
-        let places = self.glide.snake(&self.round);
-        drawing::add_snake(scene, self.part_ids.iter().copied().zip(places));
-        drawing::add_score(scene, self.glide.score(&self.round));
+        drawing::add_snake(scene, part_ids.iter().copied().zip(glide.snake(round)));
+
+        let score = glide.score(round);
+        match self.session.moment() {
+            Moment::Start => drawing::add_message(scene, "SNAKE"),
+            Moment::Playing => drawing::add_score(scene, score),
+            Moment::Lost => {
+                drawing::add_message(scene, "PERDU");
+                drawing::add_final_score(scene, score);
+            }
+            Moment::Won => {
+                drawing::add_message(scene, "GAGNÉ");
+                drawing::add_final_score(scene, score);
+            }
+        }
         drawing::add_controls(scene);
     }
 }
