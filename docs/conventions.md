@@ -31,4 +31,5 @@ Le dépôt est **public**.
 ## Licence
 
 - Code : [MIT](../LICENSE).
-- Assets (modèles, textures, sons) : à définir avant l'ajout des premiers assets.
+- Polices : chacune garde sa licence d'origine, dont le texte est placé à côté du fichier. Cette licence doit permettre la distribution dans un dépôt public.
+- Autres assets (modèles, textures, sons) : à définir avant l'ajout des premiers.

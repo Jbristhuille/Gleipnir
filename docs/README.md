@@ -30,3 +30,4 @@ Les choix techniques structurants sont consignés dans `decisions/`, à raison d
 - [003 — Fenêtrage et entrées : winit](decisions/003-winit-for-windowing.md)
 - [004 — Calculs 3D : glam](decisions/004-glam-for-math.md)
 - [005 — Outillage : Node.js](decisions/005-node-for-tooling.md)
+- [006 — Affichage du texte : fontdue et Rubik](decisions/006-fontdue-for-text.md)

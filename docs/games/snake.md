@@ -66,7 +66,7 @@ Les règles n'incluent pas d'obstacles, de bonus ou d'autres types de nourriture
 
 Le Snake demande au moteur d'ouvrir une fenêtre redimensionnable et de signaler la perte du focus, de faire tourner la boucle de jeu à pas fixe avec interpolation, et de transmettre les appuis de touches selon leur position physique.
 
-Côté rendu, il lui faut une caméra orthographique et des cubes affichables à différentes tailles et couleurs. Il doit aussi pouvoir superposer du texte à l'image, accents compris. wgpu n'en fournit pas : le choix entre une solution maison et une bibliothèque fera l'objet d'une décision. Enfin, il doit permettre de mesurer le temps de calcul d'une image.
+Côté rendu, il lui faut une caméra orthographique et des cubes affichables à différentes tailles et couleurs. Il doit aussi pouvoir superposer du texte à l'image, accents compris. wgpu n'en fournit pas : la solution retenue est décrite dans une [décision](../decisions/006-fontdue-for-text.md). Enfin, il doit permettre de mesurer le temps de calcul d'une image.
 
 ## Quand le jeu est terminé
 
