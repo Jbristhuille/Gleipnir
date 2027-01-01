@@ -40,7 +40,7 @@ La mise à jour ne dessine rien, et le dessin ne modifie pas l'état du jeu. Cet
 
 ### Décrire l'image
 
-Après chaque mise à jour, le jeu donne la liste complète des objets à afficher, avec leur forme, leur position, leur taille et leur couleur. La forme est choisie parmi celles que le moteur connaît, comme le cube ou la sphère : le jeu ne transmet pas la géométrie elle-même, qui reste en mémoire sur la carte graphique.
+Après chaque mise à jour, le jeu donne la liste complète des objets à afficher, avec leur forme, leur position, leur taille et leur couleur. La forme est choisie parmi celles que le moteur connaît, aujourd'hui le cube seulement : le jeu ne transmet pas la géométrie elle-même, qui reste en mémoire sur la carte graphique.
 
 Le moteur ne conserve donc pas de scène que le jeu devrait tenir à jour, ce qui évite d'avoir deux versions du même état et de les voir diverger. Cette approche convient à quelques centaines d'objets. Pour un monde contenant des dizaines de milliers d'éléments immobiles, une scène persistante pourra la compléter, lorsqu'un jeu en aura besoin.
 

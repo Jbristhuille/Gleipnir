@@ -2,13 +2,11 @@
 
 Le Snake est le premier jeu de Gleipnir. Il reprend les règles du classique, sur un plateau plat affiché en 3D. Son rôle est de donner au moteur ses premières briques : une fenêtre, une boucle de jeu, des entrées, un rendu élémentaire et du texte. Ce document décrit ce que contient le jeu terminé, et ce qui permet de dire qu'il l'est.
 
-Les valeurs indiquées comme approximatives sont des points de départ, à ajuster en jouant. Les autres choix sont fermes.
-
 ## Plateau et déplacement
 
 Le jeu se déroule sur une grille carrée de 16 × 16 cases. Le serpent commence près du centre, long de trois cases et tourné vers la droite.
 
-Les règles s'appliquent case par case, mais le serpent glisse à l'écran d'une case à la suivante grâce à l'interpolation prévue par l'[architecture](../architecture.md#interpolation). Il avance d'environ 8 cases par seconde en début de partie, puis accélère à chaque nourriture mangée, jusqu'à un plafond d'environ 12 cases par seconde.
+Les règles s'appliquent case par case, mais le serpent glisse à l'écran d'une case à la suivante grâce à l'interpolation prévue par l'[architecture](../architecture.md#interpolation). Il avance de 8 cases par seconde en début de partie, puis gagne 0,2 case par seconde à chaque nourriture mangée. Il atteint ainsi son plafond de 12 cases par seconde à la vingtième.
 
 ## Règles
 
@@ -29,21 +27,21 @@ Le jeu se joue uniquement au clavier. Les flèches et les touches ZQSD fonctionn
 
 Les directions sont absolues : « haut » va toujours vers le haut de l'écran. Un demi-tour est ignoré, car le serpent se mordrait aussitôt. Les appuis rapprochés sont mémorisés, deux au maximum, puis appliqués à raison d'un par case : un virage serré tapé rapidement est respecté, sans que le serpent paraisse réagir en retard.
 
-Un virage demandé un peu trop tard, juste après que le serpent a quitté une case tout droit, s'applique encore à cette case. Cette tolérance dure environ 35 ms, quelle que soit la vitesse, et peut sauver de justesse d'un mur ou du corps.
+Un virage demandé un peu trop tard, juste après que le serpent a quitté une case tout droit, s'applique encore à cette case. Cette tolérance dure 35 ms, quelle que soit la vitesse, et peut sauver de justesse d'un mur ou du corps.
 
 ## Caméra
 
-La caméra est orthographique et fixe. Elle voit le plateau de face, inclinée d'environ 60° au-dessus de l'horizon : le relief est visible, et les directions du clavier correspondent à celles de l'écran. Le plateau reste centré et entièrement visible quelles que soient les dimensions de la fenêtre, avec des marges si nécessaire.
+La caméra est orthographique et fixe. Elle voit le plateau de face, inclinée de 60° au-dessus de l'horizon : le relief est visible, et les directions du clavier correspondent à celles de l'écran. Le plateau reste centré et entièrement visible quelles que soient les dimensions de la fenêtre, avec des marges si nécessaire.
 
 ## Style visuel
 
-Le jeu est entièrement fait de cubes, étirés si besoin. Le serpent en compte un par case, avec une tête un peu plus grosse, et la nourriture est un cube plus petit. Le plateau est un damier discret, entouré d'une bordure en relief qui signale que les bords sont mortels.
+Le jeu est entièrement fait de cubes, étirés si besoin. Le serpent en compte un par case, avec une tête un peu plus grosse, et la nourriture est un cube plus petit : 0,8 case pour le corps, 0,95 pour la tête et 0,5 pour la nourriture. Le plateau est un damier discret, entouré d'une bordure en relief qui signale que les bords sont mortels.
 
 Les couleurs sont unies : fond sombre, serpent vert à la tête plus claire, nourriture rouge orangé. Les côtés des cubes sont plus sombres que le dessus, ce qui suffit à montrer leur relief. Il n'y a ni éclairage ni ombres portées.
 
 ## Interface
 
-L'interface se superpose au plateau, qui reste visible derrière elle. Elle est entièrement textuelle, avec une seule police en une ou deux tailles.
+L'interface se superpose au plateau, qui reste visible derrière elle. Elle est entièrement textuelle, avec une seule police en trois tailles : les messages, le score et le rappel des contrôles.
 
 | Moment | Affichage |
 |---|---|
