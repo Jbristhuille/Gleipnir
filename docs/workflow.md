@@ -102,7 +102,7 @@ L'usage reste volontairement souple : aucun commentaire n'est obligatoire, et Cl
 
 ## Rétrospectives
 
-À la fin de chaque jeu, une courte rétrospective fait le point : ce qui a été appris, ce qui a bien fonctionné, les frictions rencontrées par l'humain ou par Claude, et ce qu'il faudrait simplifier ou améliorer. Les améliorations jugées utiles deviennent des tickets. Le format et l'emplacement des rétrospectives seront définis lors de la première d'entre elles.
+À la fin de chaque jeu, une courte rétrospective fait le point : ce qui a été appris, ce qui a bien fonctionné, les frictions rencontrées par l'humain ou par Claude, et ce qu'il faudrait simplifier ou améliorer. Les améliorations jugées utiles deviennent des tickets. Chaque rétrospective tient en une page, dans `docs/retrospectives/`, à raison d'un fichier par jeu. Elle ne demande pas de ticket : Claude prépare les faits tirés de l'historique, l'humain donne son ressenti, puis relit la page. La première est celle du [Snake](retrospectives/snake.md).
 
 ## Faire évoluer le workflow
 

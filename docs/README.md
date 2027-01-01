@@ -18,6 +18,12 @@ Chaque jeu a sa page, qui décrit son périmètre et ce qui permet de le consid�
 
 - [Snake](games/snake.md) — premier jeu, un Snake sur plateau plat affiché en 3D
 
+## Rétrospectives
+
+À la fin de chaque jeu, une page fait le point sur ce qui a été appris et ce qu'il faut améliorer.
+
+- [Snake](retrospectives/snake.md) — premier jeu, janvier 2027
+
 ## Outils
 
 - [Outil de visualisation](tools/viewer.md) — parcourir la documentation et les tickets dans un navigateur
