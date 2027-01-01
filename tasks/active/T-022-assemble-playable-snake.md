@@ -25,3 +25,15 @@ Pouvoir jouer une partie de Snake, du départ à la défaite.
 ## Notes
 
 La partie démarre dès l'ouverture, et il faut relancer le programme pour rejouer jusqu'à T-029. L'apparence définitive relève de T-025. C'est le bon moment pour noter les premières impressions de jeu.
+
+## Suivi
+
+### 2027-01-01 19:28 — Claude
+
+Choix validés au cadrage :
+
+- **Rythme** : le serpent progresse vers la case suivante à chaque mise à jour. Une fois arrivé, il prend le virage suivant et les règles avancent d'un pas.
+- **Glissement** : chaque morceau glisse vers la case de celui qui le précède. Un nouveau morceau apparaît sous la queue, qui le découvre en s'éloignant.
+- **Nourriture** : les règles la considèrent mangée dès que la tête commence à entrer dans sa case. L'ancienne reste donc affichée jusqu'à l'arrivée de la tête, et la nouvelle apparaît à ce moment.
+- **Départ** : dès l'ouverture, comme prévu. Sans appui, le mur est atteint en un peu plus d'une seconde, jusqu'à l'accueil de T-029.
+- **Code** : `glide.rs` pour la progression et les positions, `drawing.rs` pour l'affichage, `main.rs` pour le clavier et l'enchaînement.
