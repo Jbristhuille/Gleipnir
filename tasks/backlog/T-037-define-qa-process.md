@@ -1,6 +1,6 @@
 ---
 id: T-037
-title: Définir le processus de QA
+title: Définir un plan de validation léger
 area: workflow
 created: 2027-01-01
 blocked_by: [T-032]
@@ -8,33 +8,32 @@ blocked_by: [T-032]
 
 ## Contexte
 
-Les règles du Snake sont bien couvertes par des tests automatiques. Le reste repose sur des vérifications faites au cas par cas :
+Les tests automatiques couvrent les règles des jeux et le moteur. C'est une bonne pratique acquise, à maintenir, et ce n'est pas le sujet de ce ticket.
 
-- L'affichage se contrôle à l'œil, parfois avec des scripts jetables dont rien n'est conservé.
-- Les essais de l'humain suivent une liste différente à chaque ticket, et portent surtout sur les cas nominaux.
-- Les tests et `clippy` sont lancés à la main : rien ne garantit qu'ils l'ont été avant un push.
+L'humain valide ensuite chaque changement en jouant. Pour le Snake, ces essais suivaient une liste différente à chaque ticket et portaient surtout sur les cas nominaux. Rien n'aide à penser aux cas limites, ni à vérifier qu'une fonctionnalité plus ancienne marche toujours.
 
-Cela suffit pour le Snake. Avec des jeux plus gros et un moteur partagé entre eux, une régression passerait plus facilement inaperçue.
+Un studio s'appuie pour cela sur un plan de validation. Il en faut ici un équivalent, à la mesure d'une personne seule.
 
 ## Objectif
 
-Décider comment on s'assure qu'un changement ne casse rien, et qui vérifie quoi : les tests, Claude ou l'humain.
+Mettre en place un processus léger qui guide la validation par l'humain : fonctionnalités, cas limites et non-régression.
 
 ## Critères de validation
 
-- Le [workflow](../../docs/workflow.md) indique ce qui est vérifié automatiquement, ce qui l'est à la main, et à quel moment.
-- Les cas limites à essayer à la main sont faciles à retrouver, sans être réinventés à chaque ticket.
-- Le processus a été essayé sur le Snake, et l'effort demandé reste proportionné à la taille du changement.
-- Les outils jugés nécessaires font l'objet de tickets séparés.
+- Le [workflow](../../docs/workflow.md) indique quand valider, quoi vérifier, et que faire d'un problème trouvé.
+- Le Snake a son plan de validation, qui couvre ses fonctionnalités, ses cas limites et les points à revérifier après un changement du moteur.
+- Le plan a été suivi une fois en entier sur le Snake, et l'humain juge l'effort acceptable.
+- Ajouter un cas au plan, par exemple après un bug, prend moins d'une minute.
 
 ## Notes
 
-À traiter de préférence après la rétrospective du Snake, qui dira ce qui a réellement manqué.
+La [rétrospective du Snake](../../docs/retrospectives/snake.md) a tranché un point : l'humain teste à la main, car c'est rapide et cela garde une vue d'ensemble. Pas de robot qui joue ou qui vérifie l'affichage à sa place.
 
-Pistes à discuter au cadrage, sans engagement :
+À préciser au cadrage :
 
-- **Vérification automatique** des tests, de `clippy` et de la mise en forme à chaque push, par exemple avec GitHub Actions.
-- **Liste d'essais** propre à chaque jeu, cas limites compris : redimensionnement, perte du focus, touches simultanées, partie longue.
-- **Captures d'écran** produites par une commande, pour contrôler l'affichage ou le comparer à une référence.
-- **Situations préparées**, pour atteindre directement un moment rare comme la victoire.
-- **Performance** : refaire ou non la mesure de [référence](../../docs/performance.md) à chaque évolution du moteur.
+- **L'emplacement et la forme** : une page Markdown par jeu, par exemple, avec des cas d'une ligne.
+- **La portée** : tout vérifier à chaque ticket serait trop lourd. Distinguer ce qui concerne le changement, un court passage de non-régression, et le plan complet avant un tag.
+- **La trace** : garder ou non le résultat d'une validation, et où.
+- **Les situations rares**, comme la victoire : un moyen simple de les atteindre sans jouer une partie entière.
+
+Exemples de cas limites pour le Snake : redimensionner ou réduire la fenêtre en pleine partie, changer de fenêtre, presser plusieurs touches à la fois, tourner au dernier moment contre un mur, relancer plusieurs parties de suite.
