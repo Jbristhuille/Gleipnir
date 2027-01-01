@@ -203,6 +203,7 @@ impl<G: Game> ApplicationHandler for App<G> {
                     event_loop.exit();
                 }
             }
+            WindowEvent::Focused(false) => session.context.lose_focus(),
             // When the window gains focus, winit also reports keys that were already down, as
             // synthetic events: they were not meant for the game.
             WindowEvent::KeyboardInput {

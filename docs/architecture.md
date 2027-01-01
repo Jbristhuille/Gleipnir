@@ -104,3 +104,7 @@ Cette norme prend le clavier américain comme référence. Un code ne correspond
 Ces codes ne conviennent pas à la saisie de texte, qui dépend au contraire du caractère produit.
 
 Maintenir une touche compte pour un seul appui : les répétitions envoyées par le système sont ignorées, car leur rythme dépend des réglages de chacun.
+
+## Perte du focus
+
+Le moteur signale au jeu que le joueur a quitté la fenêtre pour une autre, une seule fois, lors de la mise à jour suivante. C'est le jeu qui décide d'en faire une pause : la simulation, elle, continue. Seule une fenêtre réduite arrête les mises à jour. Le signal attend alors sa réouverture.

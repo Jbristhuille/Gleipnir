@@ -27,6 +27,7 @@ pub enum KeyCode {
 #[derive(Default)]
 pub struct Context {
     pressed_keys: Vec<KeyCode>,
+    focus_lost: bool,
     /// A cell, so that a game can quit while it goes through the pressed keys.
     quit_requested: Cell<bool>,
 }
@@ -36,6 +37,12 @@ impl Context {
     /// only once.
     pub fn pressed_keys(&self) -> &[KeyCode] {
         &self.pressed_keys
+    }
+
+    /// Whether the player left the window for another one since the previous update, even if they
+    /// are already back.
+    pub fn has_lost_focus(&self) -> bool {
+        self.focus_lost
     }
 
     /// Closes the game after this update.
@@ -52,10 +59,16 @@ impl Context {
         self.pressed_keys.push(key);
     }
 
-    /// Runs an update, then forgets the pressed keys: each one is received only once.
+    /// Keeps the loss of focus for the next update.
+    pub(crate) fn lose_focus(&mut self) {
+        self.focus_lost = true;
+    }
+
+    /// Runs an update, then forgets what happened before it: each event is received only once.
     pub(crate) fn run_update(&mut self, update: impl FnOnce(&Context)) {
         update(self);
         self.pressed_keys.clear();
+        self.focus_lost = false;
     }
 }
 
@@ -98,6 +111,18 @@ mod tests {
         context.press(KeyCode::KeyW);
         context.press(KeyCode::KeyD);
         assert_eq!(keys_received(&mut context), [KeyCode::KeyW, KeyCode::KeyD]);
+    }
+
+    #[test]
+    fn loss_of_focus_is_received_once_by_the_next_update() {
+        let mut context = Context::default();
+        let mut received = Vec::new();
+        context.run_update(|context| received.push(context.has_lost_focus()));
+        context.lose_focus();
+        for _ in 0..2 {
+            context.run_update(|context| received.push(context.has_lost_focus()));
+        }
+        assert_eq!(received, [false, true, false]);
     }
 
     #[test]
