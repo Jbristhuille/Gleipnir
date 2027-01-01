@@ -1,6 +1,6 @@
 use std::error::Error;
 
-use engine::{Camera, Color, Game, Object, Scene, Shape, UPDATE_SECONDS, WindowConfig};
+use engine::{Camera, Color, Game, Object, ObjectId, Scene, Shape, UPDATE_SECONDS, WindowConfig};
 use glam::{Vec3, vec3};
 
 /// Number of cells along each side of the board.
@@ -27,6 +27,7 @@ impl Game for Snake {
     fn new() -> Self {
         Self {
             patrol: Patrol {
+                id: ObjectId::unique(),
                 x: 0.0,
                 direction: 1.0,
             },
@@ -50,6 +51,7 @@ impl Game for Snake {
 }
 
 struct Patrol {
+    id: ObjectId,
     x: f32,
     /// 1 when going right, -1 when going left.
     direction: f32,
@@ -71,6 +73,7 @@ impl Patrol {
 
     fn draw(&self, scene: &mut Scene) {
         scene.add(Object {
+            id: Some(self.id),
             shape: Shape::Cube,
             position: vec3(self.x, 0.5, 2.5),
             size: Vec3::ONE,
@@ -86,6 +89,7 @@ fn add_board(scene: &mut Scene) {
     for row in (0..BOARD_SIZE).rev() {
         for column in 0..BOARD_SIZE {
             scene.add(Object {
+                id: None,
                 shape: Shape::Cube,
                 position: cell_center(column, row) - Vec3::Y * TILE_THICKNESS / 2.0,
                 size: vec3(1.0, TILE_THICKNESS, 1.0),
@@ -107,6 +111,7 @@ fn add_sample_cubes(scene: &mut Scene) {
     ];
     for (column, row, size, color) in samples {
         scene.add(Object {
+            id: None,
             shape: Shape::Cube,
             position: cell_center(column, row) + Vec3::Y * size.y / 2.0,
             size,

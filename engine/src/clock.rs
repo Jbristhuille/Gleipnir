@@ -30,6 +30,11 @@ impl Clock {
         }
         updates
     }
+
+    /// Returns where the image falls between the last two updates, from 0 to 1.
+    pub fn interpolation(&self) -> f32 {
+        self.pending.div_duration_f32(UPDATE_DURATION)
+    }
 }
 
 #[cfg(test)]
@@ -84,5 +89,27 @@ mod tests {
         let mut clock = Clock::default();
         assert_eq!(clock.advance(Duration::from_secs(10)), 6);
         assert_eq!(clock.advance(Duration::from_millis(1)), 0);
+    }
+
+    #[test]
+    fn interpolation_follows_the_pending_time() {
+        let mut clock = Clock::default();
+        assert_eq!(clock.interpolation(), 0.0);
+
+        clock.advance(UPDATE_DURATION / 2);
+        assert!((clock.interpolation() - 0.5).abs() < 1e-3);
+
+        // The update happens: back to where the previous one was.
+        clock.advance(UPDATE_DURATION / 2);
+        assert!(clock.interpolation() < 1e-3);
+    }
+
+    #[test]
+    fn interpolation_stays_between_0_and_1() {
+        let mut clock = Clock::default();
+        for milliseconds in [0, 3, 16, 17, 40, 99, 100, 101, 5_000, 1] {
+            clock.advance(Duration::from_millis(milliseconds));
+            assert!((0.0..=1.0).contains(&clock.interpolation()));
+        }
     }
 }

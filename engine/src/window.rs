@@ -10,7 +10,9 @@ use winit::{
     window::{Window, WindowId},
 };
 
-use crate::{clock::Clock, game::Game, renderer::Renderer, scene::Scene};
+use crate::{
+    clock::Clock, game::Game, interpolation::SceneHistory, renderer::Renderer, scene::Scene,
+};
 
 /// What a game chooses about its window.
 pub struct WindowConfig {
@@ -51,8 +53,7 @@ struct Session<G> {
     window: Arc<Window>,
     renderer: Renderer,
     game: G,
-    /// Kept from one image to the next to reuse its memory.
-    scene: Scene,
+    history: SceneHistory,
     clock: Clock,
     last_image: Instant,
 }
@@ -64,12 +65,17 @@ impl<G: Game> Session<G> {
             .with_inner_size(LogicalSize::new(config.width, config.height));
         let window = Arc::new(event_loop.create_window(attributes)?);
         let size = window.inner_size();
+        let renderer = Renderer::new(window.clone(), size.width, size.height)?;
+
+        let game = G::new();
+        let mut first_scene = Scene::default();
+        game.draw(&mut first_scene);
 
         Ok(Self {
-            renderer: Renderer::new(window.clone(), size.width, size.height)?,
             window,
-            game: G::new(),
-            scene: Scene::default(),
+            renderer,
+            game,
+            history: SceneHistory::new(first_scene),
             clock: Clock::default(),
             last_image: Instant::now(),
         })
@@ -93,12 +99,12 @@ impl<G: Game> Session<G> {
         self.last_image = now;
         for _ in 0..self.clock.advance(elapsed) {
             self.game.update();
+            self.history.record(|scene| self.game.draw(scene));
         }
 
-        self.scene.clear();
-        self.game.draw(&mut self.scene);
+        let scene = self.history.at(self.clock.interpolation());
         // Waits for the screen when it is not ready, which sets the pace of the loop.
-        self.renderer.draw(&self.scene)?;
+        self.renderer.draw(scene)?;
 
         self.window.request_redraw();
         Ok(())

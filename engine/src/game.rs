@@ -9,6 +9,7 @@ pub trait Game {
     /// Moves the game forward by one step, which always lasts `UPDATE_SECONDS`.
     fn update(&mut self);
 
-    /// Describes what to show, in a scene that starts empty.
+    /// Describes what to show, in a scene that starts empty. Called after each update: the engine
+    /// smooths the movement between them.
     fn draw(&self, scene: &mut Scene);
 }

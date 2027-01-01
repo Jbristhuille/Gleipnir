@@ -1,11 +1,13 @@
 //! What a game wants to show.
 
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use glam::Vec3;
 
 use crate::camera::Camera;
 
-/// Everything visible in an image. The game fills it again for each image.
-#[derive(Default)]
+/// Everything visible at a given time. The game describes it again after each update.
+#[derive(Clone, Default)]
 pub struct Scene {
     pub camera: Camera,
     objects: Vec<Object>,
@@ -20,15 +22,33 @@ impl Scene {
         &self.objects
     }
 
-    /// Empties the scene, but keeps its memory for the next image.
+    /// Empties the scene, but keeps its memory for the next one.
     pub(crate) fn clear(&mut self) {
         self.camera = Camera::default();
         self.objects.clear();
     }
 }
 
+/// Recognizes an object from one update to the next.
+///
+/// Create it along with what it identifies and keep it there. An identifier created while drawing
+/// would be different each time, and nothing would slide.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct ObjectId(u64);
+
+impl ObjectId {
+    /// Returns an identifier that has never been used since the program started.
+    pub fn unique() -> Self {
+        static NEXT: AtomicU64 = AtomicU64::new(0);
+        Self(NEXT.fetch_add(1, Ordering::Relaxed))
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Object {
+    /// Lets a moving object slide from one update to the next, instead of jumping. Not needed for
+    /// what stays still.
+    pub id: Option<ObjectId>,
     pub shape: Shape,
     /// Where its center is.
     pub position: Vec3,
@@ -71,6 +91,8 @@ impl Color {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::HashSet;
+
     use super::*;
 
     #[test]
@@ -88,10 +110,17 @@ mod tests {
     }
 
     #[test]
+    fn identifiers_are_all_different() {
+        let ids: HashSet<ObjectId> = (0..1000).map(|_| ObjectId::unique()).collect();
+        assert_eq!(ids.len(), 1000);
+    }
+
+    #[test]
     fn clearing_removes_objects_and_resets_the_camera() {
         let mut scene = Scene::default();
         scene.camera.target = Vec3::X;
         scene.add(Object {
+            id: None,
             shape: Shape::Cube,
             position: Vec3::ZERO,
             size: Vec3::ONE,
