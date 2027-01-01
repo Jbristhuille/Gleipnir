@@ -31,3 +31,14 @@ Avec la synchronisation verticale, les FPS plafonnent à la fréquence de l'écr
 - **L'emplacement** : le titre de la fenêtre est possible dès maintenant. Un affichage par-dessus l'image demanderait d'attendre le texte (T-027).
 - **L'activation** : une touche, une variable d'environnement ou la version de développement seulement.
 - **Le calcul** : la durée sur laquelle faire la moyenne, et l'intérêt d'afficher aussi l'image la plus lente, car une moyenne masque les saccades.
+
+## Suivi
+
+### 2027-01-01 19:00 — Claude
+
+Choix validés au cadrage :
+
+- **Emplacement** : le titre de la fenêtre, en attendant que le moteur sache afficher du texte (T-027).
+- **Activation** : la variable d'environnement `GLEIPNIR_FPS=1`, définie dans le profil VS Code « Snake ». Une touche pourra s'y ajouter après T-018.
+- **Calcul** : sur une demi-seconde, le nombre d'images par seconde et le plus long délai entre deux images, car une moyenne masque les saccades. Le temps passé fenêtre réduite n'est pas compté.
+- **Code** : calcul dans `frame_rate.rs`, qui reçoit les durées pour être testable sans attente.
