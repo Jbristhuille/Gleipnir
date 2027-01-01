@@ -17,14 +17,6 @@ use wgpu::{
 use self::objects::Objects;
 use crate::scene::Scene;
 
-/// Very dark blue-gray, in linear color space. Fixed here until the visual style (T-025).
-const BACKGROUND: Color = Color {
-    r: 0.008,
-    g: 0.010,
-    b: 0.016,
-    a: 1.0,
-};
-
 const DEPTH_FORMAT: TextureFormat = TextureFormat::Depth32Float;
 
 /// Draws into a window, which it keeps alive for as long as it exists.
@@ -113,12 +105,18 @@ impl Renderer {
             .prepare(&self.device, &self.queue, view_projection, scene.objects());
 
         let view = frame.texture.create_view(&TextureViewDescriptor::default());
+        let background = scene.background.to_linear().as_dvec3();
         let color = RenderPassColorAttachment {
             view: &view,
             depth_slice: None,
             resolve_target: None,
             ops: Operations {
-                load: LoadOp::Clear(BACKGROUND),
+                load: LoadOp::Clear(Color {
+                    r: background.x,
+                    g: background.y,
+                    b: background.z,
+                    a: 1.0,
+                }),
                 store: StoreOp::Store,
             },
         };

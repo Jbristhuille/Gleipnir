@@ -10,6 +10,8 @@ use crate::camera::Camera;
 #[derive(Clone, Default)]
 pub struct Scene {
     pub camera: Camera,
+    /// Color of what no object covers. Black by default.
+    pub background: Color,
     objects: Vec<Object>,
 }
 
@@ -25,6 +27,7 @@ impl Scene {
     /// Empties the scene, but keeps its memory for the next one.
     pub(crate) fn clear(&mut self) {
         self.camera = Camera::default();
+        self.background = Color::default();
         self.objects.clear();
     }
 }
@@ -63,7 +66,7 @@ pub enum Shape {
 }
 
 /// A color as written in drawing software (sRGB), from 0 to 255 for each component.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Color {
     red: u8,
     green: u8,
@@ -116,9 +119,10 @@ mod tests {
     }
 
     #[test]
-    fn clearing_removes_objects_and_resets_the_camera() {
+    fn clearing_resets_everything() {
         let mut scene = Scene::default();
         scene.camera.target = Vec3::X;
+        scene.background = Color::rgb(1, 2, 3);
         scene.add(Object {
             id: None,
             shape: Shape::Cube,
@@ -131,5 +135,6 @@ mod tests {
 
         assert!(scene.objects().is_empty());
         assert_eq!(scene.camera, Camera::default());
+        assert_eq!(scene.background, Color::default());
     }
 }

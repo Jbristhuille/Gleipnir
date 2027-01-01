@@ -5,6 +5,8 @@ use glam::{Vec2, Vec3, vec2, vec3};
 
 use crate::rules::{BOARD_SIZE, Cell};
 
+pub const BACKGROUND_COLOR: Color = Color::rgb(22, 25, 34);
+
 const TILE_THICKNESS: f32 = 0.2;
 
 const TILE_COLORS: [Color; 2] = [Color::rgb(44, 50, 66), Color::rgb(52, 59, 77)];

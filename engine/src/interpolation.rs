@@ -47,6 +47,8 @@ impl SceneHistory {
         self.shown.camera =
             interpolate_camera(&self.previous.camera, &self.current.camera, interpolation);
 
+        self.shown.background = self.current.background;
+
         for object in self.current.objects() {
             let previous = object.id.and_then(|id| self.previous_by_id.get(&id));
             self.shown.add(match previous {
@@ -158,6 +160,14 @@ mod tests {
         let after = [object(third, 50.0), object(second, 20.0)];
         // The third appears in place, the second slides, and the first is gone.
         assert_eq!(shown_between(&before, &after, 0.5), [50.0, 15.0]);
+    }
+
+    #[test]
+    fn background_is_the_current_one() {
+        let background = Color::rgb(10, 20, 30);
+        let mut history = SceneHistory::new(Scene::default());
+        history.record(|current| current.background = background);
+        assert_eq!(history.at(0.5).background, background);
     }
 
     #[test]

@@ -61,6 +61,7 @@ impl Game for Snake {
 
     fn draw(&self, scene: &mut Scene) {
         scene.camera = drawing::camera();
+        scene.background = drawing::BACKGROUND_COLOR;
         drawing::add_board(scene);
         if let Some(food) = self.glide.food(&self.round) {
             drawing::add_food(scene, food);
