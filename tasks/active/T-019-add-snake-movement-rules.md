@@ -28,3 +28,15 @@ Des tests automatiques vérifient que :
 ## Notes
 
 Ce code appartient au jeu et ne dépend ni de la fenêtre ni du rendu. Conformément à la [décision sur Rust](../../docs/decisions/001-rust-as-engine-language.md#conséquences), les données sont rangées dans des tableaux.
+
+## Suivi
+
+### 2027-01-01 19:15 — Claude
+
+Choix validés au cadrage :
+
+- **Données** : `Round` contient le serpent, une `VecDeque` de cases qui commence par la tête, et l'état de la partie. `step(direction)` avance d'une case ; le rythme relève de T-022.
+- **Départ** : colonnes 6 à 8 de la rangée 8, la tête à droite. La rangée 0 est au fond du plateau.
+- **Défaite** : le serpent reste à sa dernière position valide.
+- **Demi-tour** : il fait perdre à ce niveau. T-021 l'ignorera en amont.
+- **Code** : `games/snake/src/rules.rs`. L'avertissement de code inutilisé y est désactivé jusqu'à T-022, qui doit le rétablir.
