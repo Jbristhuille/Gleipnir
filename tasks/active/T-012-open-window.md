@@ -24,3 +24,13 @@ Ouvrir la fenêtre du Snake depuis le moteur.
 ## Notes
 
 Le contenu de la fenêtre n'a pas d'importance à ce stade. À cadrer : la taille initiale et la version de winit, à choisir compatible avec celle de wgpu utilisée par T-013.
+
+## Suivi
+
+### 2027-01-01 17:57 — Claude
+
+Choix validés au cadrage :
+
+- **winit 0.30.13**, dernière version stable, la 0.31 étant encore en bêta. Comme wgpu 31, elle utilise `raw-window-handle` 0.6.
+- **Taille initiale** : 1280 × 720 pixels logiques, fournie par le jeu avec le titre.
+- **Interface publique** : `engine::run` et `engine::WindowConfig`, sans aucun type de winit, y compris dans les erreurs. Le branchement du jeu (mise à jour, dessin) attend les tickets qui en ont besoin.
