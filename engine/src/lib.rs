@@ -1,6 +1,9 @@
 //! The Gleipnir game engine.
 
 mod camera;
+// Used by the main loop in the next step.
+#[allow(dead_code)]
+mod clock;
 mod cube;
 mod game;
 mod renderer;
