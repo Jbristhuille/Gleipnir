@@ -1,3 +1,7 @@
+// Rules are only used by their tests until the game is assembled (T-022).
+#[allow(dead_code)]
+mod rules;
+
 use std::error::Error;
 
 use engine::{
@@ -6,8 +10,8 @@ use engine::{
 };
 use glam::{Vec3, vec3};
 
-/// Number of cells along each side of the board.
-const BOARD_SIZE: usize = 16;
+use rules::BOARD_SIZE;
+
 const TILE_THICKNESS: f32 = 0.2;
 
 const TILE_COLORS: [Color; 2] = [Color::rgb(44, 50, 66), Color::rgb(52, 59, 77)];
