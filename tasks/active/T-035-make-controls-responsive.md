@@ -52,3 +52,11 @@ Choix validés au cadrage :
 - **Affichage** : la tête rejoint sa nouvelle trajectoire en diagonale, pendant le reste de la case.
 - **Moteur** : une seule image préparée d'avance au lieu de deux. L'interpolation et ses 17 ms de retard sont conservées, sans quoi le mouvement redeviendrait saccadé sur les écrans rapides.
 - **Écarté pour l'instant** : la vitesse de départ et une réaction de la tête dès l'appui, pour juger d'abord l'effet de ces changements.
+
+### 2027-01-01 19:43 — Claude
+
+Retour d'essai : les contrôles sont nettement mieux, mais la correction crée des effets bizarres à basse vitesse, où 40 % d'une case se voient. La tolérance passe donc d'une fraction de case à une durée fixe de 35 ms, soit environ 20 % d'une case au départ et 40 % à pleine vitesse.
+
+### 2027-01-01 19:45 — Claude
+
+Retour d'essai : avec 35 ms, les effets bizarres s'estompent, mais la lourdeur revient à basse vitesse. Elle vient alors surtout de l'attente de la case suivante. La vitesse de départ passe de 6 à 8 cases par seconde, et le plafond de 12 est atteint à 20 points au lieu de 30.

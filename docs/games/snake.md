@@ -8,7 +8,7 @@ Les valeurs indiquées comme approximatives sont des points de départ, à ajust
 
 Le jeu se déroule sur une grille carrée de 16 × 16 cases. Le serpent commence près du centre, long de trois cases et tourné vers la droite.
 
-Les règles s'appliquent case par case, mais le serpent glisse à l'écran d'une case à la suivante grâce à l'interpolation prévue par l'[architecture](../architecture.md#interpolation). Il avance d'environ 6 cases par seconde en début de partie, puis accélère à chaque nourriture mangée, jusqu'à un plafond d'environ 12 cases par seconde.
+Les règles s'appliquent case par case, mais le serpent glisse à l'écran d'une case à la suivante grâce à l'interpolation prévue par l'[architecture](../architecture.md#interpolation). Il avance d'environ 8 cases par seconde en début de partie, puis accélère à chaque nourriture mangée, jusqu'à un plafond d'environ 12 cases par seconde.
 
 ## Règles
 
@@ -28,6 +28,8 @@ Le jeu se joue uniquement au clavier. Les flèches et les touches ZQSD fonctionn
 | Échap | Quitter le jeu |
 
 Les directions sont absolues : « haut » va toujours vers le haut de l'écran. Un demi-tour est ignoré, car le serpent se mordrait aussitôt. Les appuis rapprochés sont mémorisés, deux au maximum, puis appliqués à raison d'un par case : un virage serré tapé rapidement est respecté, sans que le serpent paraisse réagir en retard.
+
+Un virage demandé un peu trop tard, juste après que le serpent a quitté une case tout droit, s'applique encore à cette case. Cette tolérance dure environ 35 ms, quelle que soit la vitesse, et peut sauver de justesse d'un mur ou du corps.
 
 ## Caméra
 

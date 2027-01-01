@@ -35,6 +35,17 @@ impl Steering {
         }
     }
 
+    /// Returns where the snake is going.
+    pub fn direction(&self) -> Direction {
+        self.direction
+    }
+
+    /// Whether a direction is a turn that could be taken right now, with nothing to wait for.
+    pub fn can_turn_now(&self, direction: Direction) -> bool {
+        let is_turn = direction != self.direction && direction != self.direction.opposite();
+        is_turn && self.pending.is_empty()
+    }
+
     /// Returns the direction to follow for the next cell, applying a pending turn if any.
     pub fn advance(&mut self) -> Direction {
         if let Some(turn) = self.pending.pop_front() {

@@ -10,7 +10,7 @@ pub const BOARD_SIZE: usize = 16;
 const INITIAL_LENGTH: usize = 3;
 
 // Speeds are in cells per second.
-const INITIAL_SPEED: f32 = 6.0;
+const INITIAL_SPEED: f32 = 8.0;
 const SPEED_GAIN_PER_FOOD: f32 = 0.2;
 const MAX_SPEED: f32 = 12.0;
 
@@ -64,6 +64,7 @@ pub enum Status {
 }
 
 /// A game from its start to its end.
+#[derive(Clone)]
 pub struct Round {
     /// The cells of the snake, from head to tail.
     snake: VecDeque<Cell>,
@@ -372,11 +373,11 @@ mod tests {
             let snake: Vec<_> = (0..INITIAL_LENGTH + score).map(|x| (x, 0)).collect();
             round_with(&snake).speed()
         };
-        assert_eq!(speed_at(0), 6.0);
-        assert!((speed_at(1) - 6.2).abs() < 1e-4);
-        assert!((speed_at(20) - 10.0).abs() < 1e-4);
-        assert!((speed_at(30) - 12.0).abs() < 1e-4);
-        assert_eq!(speed_at(31), 12.0);
+        assert_eq!(speed_at(0), 8.0);
+        assert!((speed_at(1) - 8.2).abs() < 1e-4);
+        assert!((speed_at(10) - 10.0).abs() < 1e-4);
+        assert!((speed_at(20) - 12.0).abs() < 1e-4);
+        assert_eq!(speed_at(21), 12.0);
         assert_eq!(speed_at(200), 12.0);
     }
 

@@ -48,12 +48,13 @@ impl Game for Snake {
                 context.quit();
             }
             if let Some(direction) = direction_of(*key) {
-                self.steering.turn(direction);
+                self.glide
+                    .turn(direction, &mut self.round, &mut self.steering);
             }
         }
 
         self.glide.update(&mut self.round, &mut self.steering);
-        // The snake grows from its tail: the other parts keep their identifier.
+        // The snake changes length from its tail: the other parts keep their identifier.
         self.part_ids
             .resize_with(self.round.snake().len(), ObjectId::unique);
     }
