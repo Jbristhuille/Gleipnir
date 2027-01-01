@@ -63,6 +63,7 @@ impl Game for Snake {
         scene.camera = drawing::camera();
         scene.background = drawing::BACKGROUND_COLOR;
         drawing::add_board(scene);
+        drawing::add_border(scene);
         if let Some(food) = self.glide.food(&self.round) {
             drawing::add_food(scene, food);
         }

@@ -10,9 +10,14 @@ pub const BACKGROUND_COLOR: Color = Color::rgb(22, 25, 34);
 const TILE_THICKNESS: f32 = 0.2;
 
 const TILE_COLORS: [Color; 2] = [Color::rgb(44, 50, 66), Color::rgb(52, 59, 77)];
+const BORDER_COLOR: Color = Color::rgb(112, 124, 155);
 const HEAD_COLOR: Color = Color::rgb(150, 235, 130);
 const BODY_COLOR: Color = Color::rgb(80, 180, 85);
 const FOOD_COLOR: Color = Color::rgb(240, 95, 50);
+
+const BORDER_THICKNESS: f32 = 0.5;
+/// Low enough not to hide the snake on the nearest row.
+const BORDER_HEIGHT: f32 = 0.4;
 
 // Sizes are in cells. The head is large enough to hide the food it eats.
 const HEAD_SIZE: f32 = 0.95;
@@ -41,6 +46,37 @@ pub fn add_board(scene: &mut Scene) {
                     - Vec3::Y * TILE_THICKNESS / 2.0,
                 size: vec3(1.0, TILE_THICKNESS, 1.0),
                 color: TILE_COLORS[(row + column) % 2],
+            });
+        }
+    }
+}
+
+/// Adds a low wall on each side of the board, to show that its edges are deadly.
+pub fn add_border(scene: &mut Scene) {
+    let board = BOARD_SIZE as f32;
+    let distance = (board + BORDER_THICKNESS) / 2.0;
+    let full_length = board + 2.0 * BORDER_THICKNESS;
+    // The walls start below the board, to hide the sides of the tiles.
+    let height = BORDER_HEIGHT + TILE_THICKNESS;
+    let y = BORDER_HEIGHT - height / 2.0;
+
+    for side in [-1.0, 1.0] {
+        // The left and right walls fit between the other two.
+        let left_or_right = (
+            vec3(side * distance, y, 0.0),
+            vec3(BORDER_THICKNESS, height, board),
+        );
+        let back_or_front = (
+            vec3(0.0, y, side * distance),
+            vec3(full_length, height, BORDER_THICKNESS),
+        );
+        for (position, size) in [left_or_right, back_or_front] {
+            scene.add(Object {
+                id: None,
+                shape: Shape::Cube,
+                position,
+                size,
+                color: BORDER_COLOR,
             });
         }
     }
@@ -94,5 +130,33 @@ mod tests {
         assert_eq!(scene.objects().len(), 16 * 16);
         let sum: Vec3 = scene.objects().iter().map(|tile| tile.position).sum();
         assert_eq!((sum.x, sum.z), (0.0, 0.0));
+    }
+
+    #[test]
+    fn border_surrounds_the_board_without_covering_it() {
+        let mut scene = Scene::default();
+        add_border(&mut scene);
+
+        let is_covered = |x: f32, z: f32| {
+            scene.objects().iter().any(|wall| {
+                let distance = (vec3(x, wall.position.y, z) - wall.position).abs();
+                distance.cmplt(wall.size / 2.0).all()
+            })
+        };
+        let edge = BOARD_SIZE as f32 / 2.0;
+        // Goes along each side, corners included, just outside then just inside the board.
+        for step in -80..=80 {
+            let along = step as f32 / 10.0;
+            for side in [-edge, edge] {
+                let (outside, inside) = (side * 1.01, side * 0.99);
+                assert!(is_covered(along, outside), "hole at {along}, {outside}");
+                assert!(
+                    is_covered(outside, along * 0.99),
+                    "hole at {outside}, {along}"
+                );
+                assert!(!is_covered(along * 0.99, inside));
+                assert!(!is_covered(inside, along * 0.99));
+            }
+        }
     }
 }
