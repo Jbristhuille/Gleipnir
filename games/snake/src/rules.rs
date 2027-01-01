@@ -22,6 +22,17 @@ pub enum Direction {
     Right,
 }
 
+impl Direction {
+    pub fn opposite(self) -> Self {
+        match self {
+            Direction::Up => Direction::Down,
+            Direction::Down => Direction::Up,
+            Direction::Left => Direction::Right,
+            Direction::Right => Direction::Left,
+        }
+    }
+}
+
 /// A cell of the board. Row 0 is the furthest from the player, and column 0 is on the left.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cell {

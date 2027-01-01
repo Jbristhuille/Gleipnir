@@ -1,6 +1,8 @@
-// Rules are only used by their tests until the game is assembled (T-022).
+// These modules are only used by their tests until the game is assembled (T-022).
 #[allow(dead_code)]
 mod rules;
+#[allow(dead_code)]
+mod steering;
 
 use std::error::Error;
 
