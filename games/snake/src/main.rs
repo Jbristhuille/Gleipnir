@@ -1,6 +1,9 @@
 use std::error::Error;
 
-use engine::{Camera, Color, Game, Object, ObjectId, Scene, Shape, UPDATE_SECONDS, WindowConfig};
+use engine::{
+    Camera, Color, Context, Game, KeyCode, Object, ObjectId, Scene, Shape, UPDATE_SECONDS,
+    WindowConfig,
+};
 use glam::{Vec3, vec3};
 
 /// Number of cells along each side of the board.
@@ -19,23 +22,31 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 struct Snake {
-    /// A cube going back and forth, to check the main loop until the real game (T-022).
-    patrol: Patrol,
+    /// A cube driven by the player, to check the keyboard until the real game (T-022).
+    driven_cube: DrivenCube,
 }
 
 impl Game for Snake {
     fn new() -> Self {
         Self {
-            patrol: Patrol {
+            driven_cube: DrivenCube {
                 id: ObjectId::unique(),
-                x: 0.0,
-                direction: 1.0,
+                position: vec3(0.5, 0.5, 2.5),
+                direction: Vec3::ZERO,
             },
         }
     }
 
-    fn update(&mut self) {
-        self.patrol.update();
+    fn update(&mut self, context: &Context) {
+        for key in context.pressed_keys() {
+            if *key == KeyCode::Escape {
+                context.quit();
+            }
+            if let Some(direction) = direction_of(*key) {
+                self.driven_cube.direction = direction;
+            }
+        }
+        self.driven_cube.update();
     }
 
     fn draw(&self, scene: &mut Scene) {
@@ -46,36 +57,44 @@ impl Game for Snake {
         };
         add_board(scene);
         add_sample_cubes(scene);
-        self.patrol.draw(scene);
+        self.driven_cube.draw(scene);
     }
 }
 
-struct Patrol {
-    id: ObjectId,
-    x: f32,
-    /// 1 when going right, -1 when going left.
-    direction: f32,
+/// Returns where a key leads, if it is a direction.
+fn direction_of(key: KeyCode) -> Option<Vec3> {
+    match key {
+        KeyCode::ArrowUp | KeyCode::KeyW => Some(Vec3::NEG_Z),
+        KeyCode::ArrowDown | KeyCode::KeyS => Some(Vec3::Z),
+        KeyCode::ArrowLeft | KeyCode::KeyA => Some(Vec3::NEG_X),
+        KeyCode::ArrowRight | KeyCode::KeyD => Some(Vec3::X),
+        _ => None,
+    }
 }
 
-impl Patrol {
+struct DrivenCube {
+    id: ObjectId,
+    position: Vec3,
+    /// Zero until the player chooses one.
+    direction: Vec3,
+}
+
+impl DrivenCube {
     /// In cells per second.
     const SPEED: f32 = 6.0;
-    /// Furthest distance from the center, so that the cube stays on the board.
-    const LIMIT: f32 = 7.5;
+    /// Furthest position from the center along X and Z, so that the cube stays on the board.
+    const LIMIT: Vec3 = vec3(7.5, 0.5, 7.5);
 
     fn update(&mut self) {
-        self.x += self.direction * Self::SPEED * UPDATE_SECONDS;
-        if self.x.abs() >= Self::LIMIT {
-            self.x = self.x.clamp(-Self::LIMIT, Self::LIMIT);
-            self.direction = -self.direction;
-        }
+        let position = self.position + self.direction * Self::SPEED * UPDATE_SECONDS;
+        self.position = position.clamp(-Self::LIMIT, Self::LIMIT);
     }
 
     fn draw(&self, scene: &mut Scene) {
         scene.add(Object {
             id: Some(self.id),
             shape: Shape::Cube,
-            position: vec3(self.x, 0.5, 2.5),
+            position: self.position,
             size: Vec3::ONE,
             color: Color::rgb(240, 240, 240),
         });
@@ -141,17 +160,20 @@ mod tests {
     }
 
     #[test]
-    fn patrol_moves_at_its_speed_and_stays_on_the_board() {
-        let mut snake = Snake::new();
+    fn driven_cube_moves_at_its_speed_and_stops_at_the_edge() {
+        let mut cube = Snake::new().driven_cube;
+        let start = cube.position;
+        cube.direction = Vec3::X;
         for _ in 0..60 {
-            snake.update();
+            cube.update();
         }
-        assert!((snake.patrol.x - Patrol::SPEED).abs() < 1e-3);
+        let expected = start + Vec3::X * DrivenCube::SPEED;
+        assert!(cube.position.abs_diff_eq(expected, 1e-3));
 
         for _ in 0..600 {
-            snake.update();
-            assert!(snake.patrol.x.abs() <= Patrol::LIMIT);
+            cube.update();
         }
+        assert_eq!(cube.position.x, DrivenCube::LIMIT.x);
     }
 
     #[test]

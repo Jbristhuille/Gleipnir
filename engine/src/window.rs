@@ -10,14 +10,20 @@ use std::{
 use winit::{
     application::ApplicationHandler,
     dpi::LogicalSize,
-    event::WindowEvent,
+    event::{ElementState, KeyEvent, WindowEvent},
     event_loop::{ActiveEventLoop, EventLoop},
+    keyboard::{KeyCode as WinitKeyCode, PhysicalKey},
     window::{Window, WindowId},
 };
 
 use crate::{
-    clock::Clock, frame_rate::FrameRateMeter, game::Game, interpolation::SceneHistory,
-    renderer::Renderer, scene::Scene,
+    clock::Clock,
+    frame_rate::FrameRateMeter,
+    game::Game,
+    input::{Context, KeyCode},
+    interpolation::SceneHistory,
+    renderer::Renderer,
+    scene::Scene,
 };
 
 /// Set this environment variable to 1 to show the frame rate in the window title.
@@ -63,6 +69,7 @@ struct Session<G> {
     title: String,
     renderer: Renderer,
     game: G,
+    context: Context,
     history: SceneHistory,
     clock: Clock,
     last_image: Instant,
@@ -90,6 +97,7 @@ impl<G: Game> Session<G> {
             title: config.title.clone(),
             renderer,
             game,
+            context: Context::default(),
             history: SceneHistory::new(first_scene),
             clock: Clock::default(),
             last_image: Instant::now(),
@@ -107,6 +115,16 @@ impl<G: Game> Session<G> {
         self.window.request_redraw();
     }
 
+    /// Keeps a pressed key for the next update. Ignores what the player did not just press.
+    fn key_event(&mut self, event: &KeyEvent) {
+        if event.state == ElementState::Pressed
+            && !event.repeat
+            && let Some(key) = to_key_code(event.physical_key)
+        {
+            self.context.press(key);
+        }
+    }
+
     /// Updates the game, shows it, then asks for the next image. This is the main loop.
     fn next_image(&mut self) -> Result<(), Box<dyn Error>> {
         // Without an image to show, nothing would slow the loop down: pause it instead.
@@ -120,7 +138,10 @@ impl<G: Game> Session<G> {
         self.show_frame_rate(elapsed);
 
         for _ in 0..self.clock.advance(elapsed) {
-            self.game.update();
+            self.context.run_update(|context| self.game.update(context));
+            if self.context.is_quit_requested() {
+                return Ok(());
+            }
             self.history.record(|scene| self.game.draw(scene));
         }
 
@@ -178,9 +199,40 @@ impl<G: Game> ApplicationHandler for App<G> {
             WindowEvent::RedrawRequested => {
                 if let Err(error) = session.next_image() {
                     self.stop_with(event_loop, error);
+                } else if session.context.is_quit_requested() {
+                    event_loop.exit();
                 }
             }
+            // When the window gains focus, winit also reports keys that were already down, as
+            // synthetic events: they were not meant for the game.
+            WindowEvent::KeyboardInput {
+                event,
+                is_synthetic: false,
+                ..
+            } => session.key_event(&event),
             _ => {}
         }
     }
+}
+
+/// Translates a key from winit, if games can use it.
+fn to_key_code(key: PhysicalKey) -> Option<KeyCode> {
+    let PhysicalKey::Code(code) = key else {
+        return None;
+    };
+    let key = match code {
+        WinitKeyCode::ArrowUp => KeyCode::ArrowUp,
+        WinitKeyCode::ArrowDown => KeyCode::ArrowDown,
+        WinitKeyCode::ArrowLeft => KeyCode::ArrowLeft,
+        WinitKeyCode::ArrowRight => KeyCode::ArrowRight,
+        WinitKeyCode::KeyW => KeyCode::KeyW,
+        WinitKeyCode::KeyA => KeyCode::KeyA,
+        WinitKeyCode::KeyS => KeyCode::KeyS,
+        WinitKeyCode::KeyD => KeyCode::KeyD,
+        WinitKeyCode::Enter => KeyCode::Enter,
+        WinitKeyCode::Space => KeyCode::Space,
+        WinitKeyCode::Escape => KeyCode::Escape,
+        _ => return None,
+    };
+    Some(key)
 }
