@@ -8,7 +8,7 @@ blocked_by: [T-015]
 
 ## Contexte
 
-Le serpent est formé d'une sphère par case, alors que le moteur ne sait dessiner que des cubes.
+Le moteur ne sait dessiner que des cubes. La sphère était prévue pour le Snake, qui s'en passe finalement : ce ticket attend qu'un prochain jeu en ait besoin.
 
 ## Objectif
 

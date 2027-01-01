@@ -8,7 +8,7 @@ blocked_by: [T-023]
 
 ## Contexte
 
-Sans lumière, une sphère unie ressemble à un simple disque. Le [style visuel](../../docs/games/snake.md#style-visuel) prévoit une lumière directionnelle fixe et une lumière ambiante.
+Les surfaces ont une couleur unie, et le moteur se contente d'assombrir les côtés des cubes. Une sphère ainsi affichée ressemblerait à un simple disque. Le Snake se passe finalement de lumières : ce ticket attend qu'un prochain jeu en ait besoin.
 
 ## Objectif
 

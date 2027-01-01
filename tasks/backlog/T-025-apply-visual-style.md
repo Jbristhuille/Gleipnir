@@ -3,12 +3,12 @@ id: T-025
 title: Appliquer le style visuel
 area: snake
 created: 2026-12-31
-blocked_by: [T-022, T-024]
+blocked_by: [T-022]
 ---
 
 ## Contexte
 
-Le Snake est jouable, mais avec une apparence provisoire. Le moteur dispose désormais des formes et des lumières nécessaires.
+Le Snake est jouable et son apparence en cubes convient. Il reste à la finir : rien n'indique aujourd'hui que les bords du plateau sont mortels.
 
 ## Objectif
 
@@ -16,10 +16,10 @@ Donner au jeu l'apparence décrite dans le [style visuel](../../docs/games/snake
 
 ## Critères de validation
 
-- Le serpent est formé de sphères, avec une tête plus grosse et plus claire, et la nourriture est un cube rouge orangé.
-- Le plateau est une dalle au damier discret, entourée d'une bordure en relief, sur fond sombre.
+- Une bordure en relief entoure le plateau, et reste entièrement visible quelles que soient les dimensions de la fenêtre.
+- Les couleurs et les proportions du serpent, de la nourriture, du plateau et du fond sont définitives.
 - L'ensemble reste lisible en jouant, et l'humain a validé le rendu.
 
 ## Notes
 
-Les couleurs et les proportions s'ajustent en jouant.
+La bordure se fait avec des cubes étirés, sans rien ajouter au moteur. Le plateau évite aujourd'hui une fine ligne sombre entre deux rangées en dessinant les plus proches d'abord : à vérifier de nouveau avec la bordure.

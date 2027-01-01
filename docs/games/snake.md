@@ -37,9 +37,9 @@ La caméra est orthographique et fixe. Elle voit le plateau de face, inclinée d
 
 ## Style visuel
 
-Le serpent est formé d'une sphère par case, avec une tête un peu plus grosse. La nourriture est un cube. Le plateau est une dalle au damier discret, entourée d'une bordure en relief qui signale que les bords sont mortels.
+Le jeu est entièrement fait de cubes, étirés si besoin. Le serpent en compte un par case, avec une tête un peu plus grosse, et la nourriture est un cube plus petit. Le plateau est un damier discret, entouré d'une bordure en relief qui signale que les bords sont mortels.
 
-Les couleurs sont unies : fond sombre, serpent vert à la tête plus claire, nourriture rouge orangé. Une lumière directionnelle fixe et une lumière ambiante nuancent les surfaces, sans quoi les sphères ressembleraient à de simples disques. Il n'y a pas d'ombres portées.
+Les couleurs sont unies : fond sombre, serpent vert à la tête plus claire, nourriture rouge orangé. Les côtés des cubes sont plus sombres que le dessus, ce qui suffit à montrer leur relief. Il n'y a ni éclairage ni ombres portées.
 
 ## Interface
 
@@ -60,13 +60,13 @@ La partie se met en pause d'elle-même si la fenêtre perd le focus. Elle ne rep
 
 Cette version ne contient ni son ni musique. Elle n'enregistre rien sur le disque, donc pas de meilleur score. Elle ne propose ni options, ni niveaux de difficulté, ni touches configurables, et ne gère ni la souris, ni la manette, ni le multijoueur.
 
-Les règles n'incluent pas d'obstacles, de bonus ou d'autres types de nourriture. Le rendu se passe d'ombres, de particules, d'effets et de textures, à l'exception de ce que l'affichage du texte pourrait demander.
+Les règles n'incluent pas d'obstacles, de bonus ou d'autres types de nourriture. Le rendu se passe d'éclairage, d'ombres, de particules, d'effets et de textures, à l'exception de ce que l'affichage du texte pourrait demander.
 
 ## Besoins pour le moteur
 
 Le Snake demande au moteur d'ouvrir une fenêtre redimensionnable et de signaler la perte du focus, de faire tourner la boucle de jeu à pas fixe avec interpolation, et de transmettre les appuis de touches selon leur position physique.
 
-Côté rendu, il lui faut une caméra orthographique, deux géométries (le cube et la sphère) affichables à différentes tailles et couleurs, une lumière directionnelle et une lumière ambiante. Il doit aussi pouvoir superposer du texte à l'image, accents compris. wgpu n'en fournit pas : le choix entre une solution maison et une bibliothèque fera l'objet d'une décision. Enfin, il doit permettre de mesurer le temps de calcul d'une image.
+Côté rendu, il lui faut une caméra orthographique et des cubes affichables à différentes tailles et couleurs. Il doit aussi pouvoir superposer du texte à l'image, accents compris. wgpu n'en fournit pas : le choix entre une solution maison et une bibliothèque fera l'objet d'une décision. Enfin, il doit permettre de mesurer le temps de calcul d'une image.
 
 ## Quand le jeu est terminé
 
