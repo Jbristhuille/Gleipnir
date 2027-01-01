@@ -8,6 +8,7 @@ Point d'entrée de la documentation du projet. Elle est la source de vérité su
 - [Principes](principles.md) — règles durables qui guident les décisions
 - [Architecture](architecture.md) — organisation du dépôt, frontière moteur/jeu, boucle de jeu
 - [Installation](setup.md) — préparer sa machine, compiler, lancer, tester
+- [Performance](performance.md) — mesurer le temps de calcul, résultats de référence
 - [Conventions](conventions.md) — langue, commits, secrets, licence
 - [Workflow](workflow.md) — boucle de travail, tickets, rétrospectives
 
