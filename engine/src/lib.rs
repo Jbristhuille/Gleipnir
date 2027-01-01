@@ -9,6 +9,7 @@ mod input;
 mod interpolation;
 mod renderer;
 mod scene;
+mod text;
 mod window;
 
 pub use camera::Camera;

@@ -44,6 +44,16 @@ Après chaque mise à jour, le jeu donne la liste complète des objets à affich
 
 Le moteur ne conserve donc pas de scène que le jeu devrait tenir à jour, ce qui évite d'avoir deux versions du même état et de les voir diverger. Cette approche convient à quelques centaines d'objets. Pour un monde contenant des dizaines de milliers d'éléments immobiles, une scène persistante pourra la compléter, lorsqu'un jeu en aura besoin.
 
+### Superposer du texte
+
+Le jeu ajoute ses textes à la même scène. Ils s'affichent toujours par-dessus les objets, et changent sans transition : ils ne sont pas interpolés.
+
+Un texte tient sur une ligne et s'accroche à l'un des neuf **points d'ancrage** de la fenêtre : ses coins, le milieu de ses bords et son centre. C'est le même point du texte qui s'y place. Un texte ancré en haut à droite se termine donc dans ce coin, quelle que soit sa longueur. Un décalage permet ensuite de l'écarter du bord, avec X vers la droite et Y vers le haut.
+
+La taille et le décalage sont des fractions du plus petit côté de la fenêtre. Le texte grandit ainsi avec elle, et une ligne qui tient dans une fenêtre carrée tient dans toutes les autres. En contrepartie, un petit texte devient difficile à lire dans une très petite fenêtre.
+
+La police est intégrée au moteur et commune à tous les textes. Ce choix est expliqué dans une [décision](decisions/006-fontdue-for-text.md).
+
 ## Axes et unités
 
 Le moteur et tous les jeux partagent le même repère :

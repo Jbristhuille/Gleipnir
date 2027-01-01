@@ -1,9 +1,12 @@
 //! Drawing on the graphics card. Only this module and its submodules know about wgpu.
 
+mod glyph_atlas;
 mod objects;
+mod texts;
 
 use std::error::Error;
 
+use glam::uvec2;
 use pollster::block_on;
 use wgpu::{
     Adapter, Color, CommandEncoderDescriptor, CurrentSurfaceTexture, Device, DeviceDescriptor,
@@ -14,7 +17,7 @@ use wgpu::{
     TextureUsages, TextureView, TextureViewDescriptor,
 };
 
-use self::objects::Objects;
+use self::{objects::Objects, texts::Texts};
 use crate::scene::Scene;
 
 const DEPTH_FORMAT: TextureFormat = TextureFormat::Depth32Float;
@@ -32,6 +35,7 @@ pub struct Renderer {
     /// For each pixel, the depth of the closest point drawn so far.
     depth: TextureView,
     objects: Objects,
+    texts: Texts,
 }
 
 impl Renderer {
@@ -49,6 +53,7 @@ impl Renderer {
         let renderer = Self {
             depth: create_depth(&device, &config),
             objects: Objects::new(&device, config.format),
+            texts: Texts::new(&device, config.format)?,
             surface,
             config,
             device,
@@ -103,6 +108,9 @@ impl Renderer {
         let view_projection = scene.camera.view_projection(aspect_ratio);
         self.objects
             .prepare(&self.device, &self.queue, view_projection, scene.objects());
+        let window_size = uvec2(self.config.width, self.config.height);
+        self.texts
+            .prepare(&self.device, &self.queue, window_size, scene.texts());
 
         let view = frame.texture.create_view(&TextureViewDescriptor::default());
         let background = scene.background.to_linear().as_dvec3();
@@ -139,6 +147,7 @@ impl Renderer {
             .create_command_encoder(&CommandEncoderDescriptor::default());
         let mut pass = encoder.begin_render_pass(&descriptor);
         self.objects.draw(&mut pass);
+        self.texts.draw(&mut pass);
         // Dropping the pass ends it.
         drop(pass);
         self.queue.submit([encoder.finish()]);
