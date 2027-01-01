@@ -4,7 +4,6 @@ mod objects;
 
 use std::error::Error;
 
-use glam::Vec3;
 use pollster::block_on;
 use wgpu::{
     Adapter, Color, CommandEncoderDescriptor, CurrentSurfaceTexture, Device, DeviceDescriptor,
@@ -15,8 +14,8 @@ use wgpu::{
     TextureUsages, TextureView, TextureViewDescriptor,
 };
 
-use self::objects::Cube;
-use crate::camera::Camera;
+use self::objects::Objects;
+use crate::scene::Scene;
 
 /// Very dark blue-gray, in linear color space. Fixed here until the visual style (T-025).
 const BACKGROUND: Color = Color {
@@ -40,8 +39,7 @@ pub struct Renderer {
     queue: Queue,
     /// For each pixel, the depth of the closest point drawn so far.
     depth: TextureView,
-    cube: Cube,
-    camera: Camera,
+    objects: Objects,
 }
 
 impl Renderer {
@@ -58,13 +56,7 @@ impl Renderer {
 
         let renderer = Self {
             depth: create_depth(&device, &config),
-            cube: Cube::new(&device, config.format),
-            // Fixed here until the game describes what to show (T-015).
-            camera: Camera {
-                target: Vec3::ZERO,
-                pitch: 60_f32.to_radians(),
-                visible_area: Vec3::splat(2.0),
-            },
+            objects: Objects::new(&device, config.format),
             surface,
             config,
             device,
@@ -83,13 +75,13 @@ impl Renderer {
     }
 
     /// Draws one image and sends it to the screen.
-    pub fn draw(&self) -> Result<(), Box<dyn Error>> {
+    pub fn draw(&mut self, scene: &Scene) -> Result<(), Box<dyn Error>> {
         if self.is_minimized() {
             return Ok(());
         }
 
         if let Some(frame) = self.next_frame()? {
-            self.draw_scene(&frame);
+            self.draw_scene(&frame, scene);
             self.queue.present(frame);
         }
         Ok(())
@@ -113,11 +105,12 @@ impl Renderer {
         }
     }
 
-    /// Fills the image with the background color, then draws the cube.
-    fn draw_scene(&self, frame: &SurfaceTexture) {
+    /// Fills the image with the background color, then draws the scene.
+    fn draw_scene(&mut self, frame: &SurfaceTexture, scene: &Scene) {
         let aspect_ratio = self.config.width as f32 / self.config.height as f32;
-        let view_projection = self.camera.view_projection(aspect_ratio);
-        self.cube.prepare(&self.queue, view_projection);
+        let view_projection = scene.camera.view_projection(aspect_ratio);
+        self.objects
+            .prepare(&self.device, &self.queue, view_projection, scene.objects());
 
         let view = frame.texture.create_view(&TextureViewDescriptor::default());
         let color = RenderPassColorAttachment {
@@ -147,7 +140,7 @@ impl Renderer {
             .device
             .create_command_encoder(&CommandEncoderDescriptor::default());
         let mut pass = encoder.begin_render_pass(&descriptor);
-        self.cube.draw(&mut pass);
+        self.objects.draw(&mut pass);
         // Dropping the pass ends it.
         drop(pass);
         self.queue.submit([encoder.finish()]);

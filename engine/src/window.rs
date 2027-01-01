@@ -10,7 +10,7 @@ use winit::{
     window::{Window, WindowId},
 };
 
-use crate::renderer::Renderer;
+use crate::{game::Game, renderer::Renderer, scene::Scene};
 
 /// What a game chooses about its window.
 pub struct WindowConfig {
@@ -22,10 +22,12 @@ pub struct WindowConfig {
 }
 
 /// Opens the window and runs the main loop until the window is closed.
-pub fn run(config: WindowConfig) -> Result<(), Box<dyn Error>> {
+pub fn run(config: WindowConfig, game: impl Game) -> Result<(), Box<dyn Error>> {
     let event_loop = EventLoop::new()?;
     let mut app = App {
         config,
+        game,
+        scene: Scene::default(),
         view: None,
         error: None,
     };
@@ -37,8 +39,11 @@ pub fn run(config: WindowConfig) -> Result<(), Box<dyn Error>> {
     }
 }
 
-struct App {
+struct App<G> {
     config: WindowConfig,
+    game: G,
+    /// Kept from one image to the next to reuse its memory.
+    scene: Scene,
     /// Created once the loop is running, as winit requires.
     view: Option<View>,
     /// winit callbacks cannot return errors, so `run` reports this one after the loop ends.
@@ -63,14 +68,14 @@ impl View {
     }
 }
 
-impl App {
+impl<G: Game> App<G> {
     fn stop_with(&mut self, event_loop: &ActiveEventLoop, error: Box<dyn Error>) {
         self.error = Some(error);
         event_loop.exit();
     }
 }
 
-impl ApplicationHandler for App {
+impl<G: Game> ApplicationHandler for App<G> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         if self.view.is_some() {
             return;
@@ -94,7 +99,9 @@ impl ApplicationHandler for App {
                 view.window.request_redraw();
             }
             WindowEvent::RedrawRequested => {
-                if let Err(error) = view.renderer.draw() {
+                self.scene.clear();
+                self.game.draw(&mut self.scene);
+                if let Err(error) = view.renderer.draw(&self.scene) {
                     self.stop_with(event_loop, error);
                 }
             }

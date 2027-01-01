@@ -10,6 +10,7 @@ use glam::{
 const DISTANCE: f32 = 100.0;
 
 /// An orthographic camera facing the scene, tilted downwards.
+#[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Camera {
     /// The point shown at the center of the window.
     pub target: Vec3,
@@ -20,11 +21,22 @@ pub struct Camera {
     pub visible_area: Vec3,
 }
 
+impl Default for Camera {
+    /// Looks straight ahead at a small area around the origin.
+    fn default() -> Self {
+        Self {
+            target: Vec3::ZERO,
+            pitch: 0.0,
+            visible_area: Vec3::splat(10.0),
+        }
+    }
+}
+
 impl Camera {
     /// Returns the matrix turning world positions into screen positions.
     ///
     /// The aspect ratio is the window width divided by its height.
-    pub fn view_projection(&self, aspect_ratio: f32) -> Mat4 {
+    pub(crate) fn view_projection(&self, aspect_ratio: f32) -> Mat4 {
         let (sin, cos) = self.pitch.sin_cos();
         let towards_camera = Vec3::new(0.0, sin, cos);
         // Perpendicular to the line of sight, so that looking straight down works too.

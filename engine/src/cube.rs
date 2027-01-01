@@ -8,8 +8,8 @@ use glam::Vec3;
 #[derive(Clone, Copy, Pod, Zeroable)]
 pub struct Vertex {
     pub position: Vec3,
-    /// Linear red, green and blue.
-    pub color: Vec3,
+    /// How bright the face is, from 0 to 1. Makes faces distinct until there is lighting (T-024).
+    pub shade: f32,
 }
 
 struct Face {
@@ -17,40 +17,39 @@ struct Face {
     normal: Vec3,
     /// Direction of its top edge.
     up: Vec3,
-    color: Vec3,
+    shade: f32,
 }
 
-/// One color per face, to tell them apart until there is lighting (T-024).
 const FACES: [Face; 6] = [
     Face {
         normal: Vec3::Z,
         up: Vec3::Y,
-        color: Vec3::new(0.8, 0.1, 0.05),
+        shade: 0.5,
     },
     Face {
         normal: Vec3::NEG_Z,
         up: Vec3::Y,
-        color: Vec3::new(0.05, 0.6, 0.6),
+        shade: 0.5,
     },
     Face {
         normal: Vec3::Y,
         up: Vec3::NEG_Z,
-        color: Vec3::new(0.1, 0.6, 0.1),
+        shade: 1.0,
     },
     Face {
         normal: Vec3::NEG_Y,
         up: Vec3::Z,
-        color: Vec3::new(0.6, 0.1, 0.6),
+        shade: 0.3,
     },
     Face {
         normal: Vec3::X,
         up: Vec3::Y,
-        color: Vec3::new(0.1, 0.2, 0.8),
+        shade: 0.35,
     },
     Face {
         normal: Vec3::NEG_X,
         up: Vec3::Y,
-        color: Vec3::new(0.8, 0.6, 0.05),
+        shade: 0.35,
     },
 ];
 
@@ -66,7 +65,7 @@ fn face_vertices(face: &Face) -> [Vertex; 6] {
     let right = face.up.cross(face.normal);
     let corner = |x: f32, y: f32| Vertex {
         position: (face.normal + right * x + face.up * y) / 2.0,
-        color: face.color,
+        shade: face.shade,
     };
 
     let bottom_left = corner(-1.0, -1.0);

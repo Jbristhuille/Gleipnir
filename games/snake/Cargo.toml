@@ -7,3 +7,4 @@ publish.workspace = true
 
 [dependencies]
 engine = { path = "../../engine" }
+glam.workspace = true
