@@ -55,3 +55,7 @@ Options écartées :
 - **Microsoft Store** : sans avertissement, mais chaque version passe une validation, ce qui est trop lourd pour faire essayer le jeu à des amis.
 - **itch.io** : une vraie page de jeu, mais à tenir à jour, et l'avertissement resterait.
 - **Version web** : sans téléchargement ni avertissement, mais elle demande d'adapter le moteur. Aucun travail n'est prévu, la question sera reprise si le besoin revient.
+
+### 2027-01-02 00:05 — Claude
+
+Clôture décidée par l'humain sans attendre l'essai sur un autre PC. Le jeu extrait du zip a seulement été lancé sur la machine de développement. Un problème constaté chez un testeur fera l'objet d'un nouveau ticket.
