@@ -14,7 +14,7 @@ use winit::{
     event::{ElementState, KeyEvent, WindowEvent},
     event_loop::{ActiveEventLoop, EventLoop},
     keyboard::{KeyCode as WinitKeyCode, PhysicalKey},
-    window::{Window, WindowId},
+    window::{Icon, Window, WindowId},
 };
 
 use crate::{
@@ -106,7 +106,8 @@ impl<G: Game> Session<G> {
 
         let attributes = Window::default_attributes()
             .with_title(&config.title)
-            .with_inner_size(LogicalSize::new(config.width, config.height));
+            .with_inner_size(LogicalSize::new(config.width, config.height))
+            .with_window_icon(program_icon());
         let window = Arc::new(event_loop.create_window(attributes)?);
         let size = window.inner_size();
         let renderer = Renderer::new(window.clone(), size.width, size.height, profile.is_some())?;
@@ -255,6 +256,19 @@ impl<G: Game> ApplicationHandler for App<G> {
             _ => {}
         }
     }
+}
+
+/// Returns the icon of the program, if it has one. Windows does not use it for the window by
+/// itself.
+#[cfg(windows)]
+fn program_icon() -> Option<Icon> {
+    use winit::platform::windows::IconExtWindows;
+    Icon::from_resource(1, None).ok()
+}
+
+#[cfg(not(windows))]
+fn program_icon() -> Option<Icon> {
+    None
 }
 
 /// Prepares to record the time spent on each image, if asked to.

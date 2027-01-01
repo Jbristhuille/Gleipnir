@@ -32,4 +32,5 @@ Le dépôt est **public**.
 
 - Code : [MIT](../LICENSE).
 - Polices : chacune garde sa licence d'origine, dont le texte est placé à côté du fichier. Cette licence doit permettre la distribution dans un dépôt public.
+- Icônes des jeux : MIT, comme le code.
 - Autres assets (modèles, textures, sons) : à définir avant l'ajout des premiers.
