@@ -153,7 +153,8 @@ impl Renderer {
         }
     }
 
-    fn is_minimized(&self) -> bool {
+    /// Whether the window is minimized, in which case nothing can be drawn.
+    pub fn is_minimized(&self) -> bool {
         self.config.width == 0 || self.config.height == 0
     }
 }

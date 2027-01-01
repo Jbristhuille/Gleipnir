@@ -1,6 +1,6 @@
 //! Window and main loop. This is the only module that knows about winit.
 
-use std::{error::Error, sync::Arc};
+use std::{error::Error, sync::Arc, time::Instant};
 
 use winit::{
     application::ApplicationHandler,
@@ -10,7 +10,7 @@ use winit::{
     window::{Window, WindowId},
 };
 
-use crate::{game::Game, renderer::Renderer, scene::Scene};
+use crate::{clock::Clock, game::Game, renderer::Renderer, scene::Scene};
 
 /// What a game chooses about its window.
 pub struct WindowConfig {
@@ -21,14 +21,12 @@ pub struct WindowConfig {
     pub height: u32,
 }
 
-/// Opens the window and runs the main loop until the window is closed.
-pub fn run(config: WindowConfig, game: impl Game) -> Result<(), Box<dyn Error>> {
+/// Opens the window and runs the game until the window is closed.
+pub fn run<G: Game>(config: WindowConfig) -> Result<(), Box<dyn Error>> {
     let event_loop = EventLoop::new()?;
-    let mut app = App {
+    let mut app = App::<G> {
         config,
-        game,
-        scene: Scene::default(),
-        view: None,
+        session: None,
         error: None,
     };
     event_loop.run_app(&mut app)?;
@@ -39,32 +37,71 @@ pub fn run(config: WindowConfig, game: impl Game) -> Result<(), Box<dyn Error>> 
     }
 }
 
+/// Receives events from winit.
 struct App<G> {
     config: WindowConfig,
-    game: G,
-    /// Kept from one image to the next to reuse its memory.
-    scene: Scene,
     /// Created once the loop is running, as winit requires.
-    view: Option<View>,
+    session: Option<Session<G>>,
     /// winit callbacks cannot return errors, so `run` reports this one after the loop ends.
     error: Option<Box<dyn Error>>,
 }
 
-/// The window and what draws into it. The window closes once both have been dropped.
-struct View {
+/// A game running in its window.
+struct Session<G> {
     window: Arc<Window>,
     renderer: Renderer,
+    game: G,
+    /// Kept from one image to the next to reuse its memory.
+    scene: Scene,
+    clock: Clock,
+    last_image: Instant,
 }
 
-impl View {
-    fn open(event_loop: &ActiveEventLoop, config: &WindowConfig) -> Result<Self, Box<dyn Error>> {
+impl<G: Game> Session<G> {
+    fn start(event_loop: &ActiveEventLoop, config: &WindowConfig) -> Result<Self, Box<dyn Error>> {
         let attributes = Window::default_attributes()
             .with_title(&config.title)
             .with_inner_size(LogicalSize::new(config.width, config.height));
         let window = Arc::new(event_loop.create_window(attributes)?);
         let size = window.inner_size();
-        let renderer = Renderer::new(window.clone(), size.width, size.height)?;
-        Ok(Self { window, renderer })
+
+        Ok(Self {
+            renderer: Renderer::new(window.clone(), size.width, size.height)?,
+            window,
+            game: G::new(),
+            scene: Scene::default(),
+            clock: Clock::default(),
+            last_image: Instant::now(),
+        })
+    }
+
+    fn resize(&mut self, width: u32, height: u32) {
+        self.renderer.resize(width, height);
+        // Resumes the loop when the window is restored.
+        self.window.request_redraw();
+    }
+
+    /// Updates the game, shows it, then asks for the next image. This is the main loop.
+    fn next_image(&mut self) -> Result<(), Box<dyn Error>> {
+        // Without an image to show, nothing would slow the loop down: pause it instead.
+        if self.renderer.is_minimized() {
+            return Ok(());
+        }
+
+        let now = Instant::now();
+        let elapsed = now - self.last_image;
+        self.last_image = now;
+        for _ in 0..self.clock.advance(elapsed) {
+            self.game.update();
+        }
+
+        self.scene.clear();
+        self.game.draw(&mut self.scene);
+        // Waits for the screen when it is not ready, which sets the pace of the loop.
+        self.renderer.draw(&self.scene)?;
+
+        self.window.request_redraw();
+        Ok(())
     }
 }
 
@@ -77,31 +114,26 @@ impl<G: Game> App<G> {
 
 impl<G: Game> ApplicationHandler for App<G> {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
-        if self.view.is_some() {
+        if self.session.is_some() {
             return;
         }
 
-        match View::open(event_loop, &self.config) {
-            Ok(view) => self.view = Some(view),
+        match Session::start(event_loop, &self.config) {
+            Ok(session) => self.session = Some(session),
             Err(error) => self.stop_with(event_loop, error),
         }
     }
 
     fn window_event(&mut self, event_loop: &ActiveEventLoop, _id: WindowId, event: WindowEvent) {
-        let Some(view) = &mut self.view else {
+        let Some(session) = &mut self.session else {
             return;
         };
 
         match event {
             WindowEvent::CloseRequested => event_loop.exit(),
-            WindowEvent::Resized(size) => {
-                view.renderer.resize(size.width, size.height);
-                view.window.request_redraw();
-            }
+            WindowEvent::Resized(size) => session.resize(size.width, size.height),
             WindowEvent::RedrawRequested => {
-                self.scene.clear();
-                self.game.draw(&mut self.scene);
-                if let Err(error) = view.renderer.draw(&self.scene) {
+                if let Err(error) = session.next_image() {
                     self.stop_with(event_loop, error);
                 }
             }

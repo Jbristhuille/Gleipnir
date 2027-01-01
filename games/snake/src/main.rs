@@ -1,6 +1,6 @@
 use std::error::Error;
 
-use engine::{Camera, Color, Game, Object, Scene, Shape, WindowConfig};
+use engine::{Camera, Color, Game, Object, Scene, Shape, UPDATE_SECONDS, WindowConfig};
 use glam::{Vec3, vec3};
 
 /// Number of cells along each side of the board.
@@ -15,12 +15,28 @@ fn main() -> Result<(), Box<dyn Error>> {
         width: 1280,
         height: 720,
     };
-    engine::run(config, Snake)
+    engine::run::<Snake>(config)
 }
 
-struct Snake;
+struct Snake {
+    /// A cube going back and forth, to check the main loop until the real game (T-022).
+    patrol: Patrol,
+}
 
 impl Game for Snake {
+    fn new() -> Self {
+        Self {
+            patrol: Patrol {
+                x: 0.0,
+                direction: 1.0,
+            },
+        }
+    }
+
+    fn update(&mut self) {
+        self.patrol.update();
+    }
+
     fn draw(&self, scene: &mut Scene) {
         scene.camera = Camera {
             target: Vec3::ZERO,
@@ -29,6 +45,37 @@ impl Game for Snake {
         };
         add_board(scene);
         add_sample_cubes(scene);
+        self.patrol.draw(scene);
+    }
+}
+
+struct Patrol {
+    x: f32,
+    /// 1 when going right, -1 when going left.
+    direction: f32,
+}
+
+impl Patrol {
+    /// In cells per second.
+    const SPEED: f32 = 6.0;
+    /// Furthest distance from the center, so that the cube stays on the board.
+    const LIMIT: f32 = 7.5;
+
+    fn update(&mut self) {
+        self.x += self.direction * Self::SPEED * UPDATE_SECONDS;
+        if self.x.abs() >= Self::LIMIT {
+            self.x = self.x.clamp(-Self::LIMIT, Self::LIMIT);
+            self.direction = -self.direction;
+        }
+    }
+
+    fn draw(&self, scene: &mut Scene) {
+        scene.add(Object {
+            shape: Shape::Cube,
+            position: vec3(self.x, 0.5, 2.5),
+            size: Vec3::ONE,
+            color: Color::rgb(240, 240, 240),
+        });
     }
 }
 
@@ -89,9 +136,23 @@ mod tests {
     }
 
     #[test]
+    fn patrol_moves_at_its_speed_and_stays_on_the_board() {
+        let mut snake = Snake::new();
+        for _ in 0..60 {
+            snake.update();
+        }
+        assert!((snake.patrol.x - Patrol::SPEED).abs() < 1e-3);
+
+        for _ in 0..600 {
+            snake.update();
+            assert!(snake.patrol.x.abs() <= Patrol::LIMIT);
+        }
+    }
+
+    #[test]
     fn everything_is_in_the_visible_area() {
         let mut scene = Scene::default();
-        Snake.draw(&mut scene);
+        Snake::new().draw(&mut scene);
 
         let limit = scene.camera.visible_area / 2.0;
         for object in scene.objects() {
