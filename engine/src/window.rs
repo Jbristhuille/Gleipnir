@@ -18,6 +18,7 @@ use winit::{
 };
 
 use crate::{
+    alert,
     clock::Clock,
     frame_rate::FrameRateMeter,
     game::Game,
@@ -44,8 +45,15 @@ pub struct WindowConfig {
     pub height: u32,
 }
 
-/// Opens the window and runs the game until the window is closed.
+/// Opens the window and runs the game until the window is closed. An error is also shown to the
+/// player if the game has no terminal.
 pub fn run<G: Game>(config: WindowConfig) -> Result<(), Box<dyn Error>> {
+    let title = config.title.clone();
+    alert::show_panics(&title);
+    run_until_closed::<G>(config).inspect_err(|error| alert::show_error(&title, &error.to_string()))
+}
+
+fn run_until_closed<G: Game>(config: WindowConfig) -> Result<(), Box<dyn Error>> {
     let event_loop = EventLoop::new()?;
     let mut app = App::<G> {
         config,

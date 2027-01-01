@@ -1,5 +1,6 @@
 //! The Gleipnir game engine.
 
+mod alert;
 mod camera;
 mod clock;
 mod cube;

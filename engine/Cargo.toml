@@ -12,3 +12,6 @@ glam.workspace = true
 pollster = "1.0.3"
 wgpu = "31.0.1"
 winit = "0.30.13"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_UI_WindowsAndMessaging"] }
