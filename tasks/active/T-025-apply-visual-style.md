@@ -23,3 +23,13 @@ Donner au jeu l'apparence décrite dans le [style visuel](../../docs/games/snake
 ## Notes
 
 La bordure se fait avec des cubes étirés, sans rien ajouter au moteur. Le plateau évite aujourd'hui une fine ligne sombre entre deux rangées en dessinant les plus proches d'abord : à vérifier de nouveau avec la bordure.
+
+## Suivi
+
+### 2027-01-01 19:52 — Claude
+
+Choix validés au cadrage :
+
+- **Bordure** : quatre murets d'une demi-case d'épaisseur et de 0,4 case de haut, pour ne pas cacher la rangée la plus proche. Gris-bleu clair plutôt que rouge, qui rivaliserait avec la nourriture.
+- **Serpent, nourriture et plateau** : couleurs et proportions actuelles conservées.
+- **Fond** : choisi par le jeu, avec un champ `background` de la scène. C'est le seul ajout au moteur.
