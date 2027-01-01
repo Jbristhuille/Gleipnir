@@ -69,6 +69,8 @@ impl Game for Snake {
         }
         let places = self.glide.snake(&self.round);
         drawing::add_snake(scene, self.part_ids.iter().copied().zip(places));
+        drawing::add_score(scene, self.glide.score(&self.round));
+        drawing::add_controls(scene);
     }
 }
 

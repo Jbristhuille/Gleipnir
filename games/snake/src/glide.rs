@@ -126,10 +126,21 @@ impl Glide {
 
     /// Returns where to show the food. Once eaten, it remains until the head covers it.
     pub fn food(&self, round: &Round) -> Option<Cell> {
+        self.reached(round).food()
+    }
+
+    /// Returns the score to show. It increases when the head covers the food, not before: a late
+    /// turn can still avoid it until then.
+    pub fn score(&self, round: &Round) -> usize {
+        self.reached(round).score()
+    }
+
+    /// Returns the round as of the last cells the snake has fully reached on the screen.
+    fn reached<'a>(&'a self, round: &'a Round) -> &'a Round {
         if self.progress < 1.0 {
-            self.previous.food()
+            &self.previous
         } else {
-            round.food()
+            round
         }
     }
 }
@@ -361,19 +372,39 @@ mod tests {
         assert!(distance(head, vec2(8.0, 7.0)) < 0.15);
     }
 
-    #[test]
-    fn late_turn_gives_back_the_food_eaten_by_mistake() {
+    /// Starts a round with food right in front of the snake.
+    fn start_with_food_ahead() -> (Play, Cell) {
         let ahead = Cell { column: 9, row: 8 };
         let round = (0..)
             .map(|seed| Round::new(Rng::with_seed(seed)))
             .find(|round| round.food() == Some(ahead))
             .expect("some round should start with food there");
-        let mut play = Play::new(round);
+        (Play::new(round), ahead)
+    }
+
+    #[test]
+    fn score_and_food_change_when_the_head_reaches_the_food() {
+        let (mut play, ahead) = start_with_food_ahead();
+        play.update();
+        while play.glide.food(&play.round) == Some(ahead) {
+            assert_eq!(play.glide.score(&play.round), 0);
+            play.update();
+        }
+        assert_eq!(play.glide.score(&play.round), 1);
+        assert!(distance(play.snake()[0], center(ahead)) < 0.15);
+    }
+
+    #[test]
+    fn late_turn_gives_back_the_food_eaten_by_mistake() {
+        let (mut play, ahead) = start_with_food_ahead();
         play.update_times(2);
         assert_eq!(play.round.score(), 1);
+        // The player has not seen it increase.
+        assert_eq!(play.glide.score(&play.round), 0);
 
         play.turn(Up);
         assert_eq!(play.round.score(), 0);
+        assert_eq!(play.glide.score(&play.round), 0);
         assert_eq!(play.round.food(), Some(ahead));
         assert_eq!(play.round.snake().len(), 3);
     }

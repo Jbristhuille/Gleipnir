@@ -1,6 +1,6 @@
 //! How the game looks.
 
-use engine::{Camera, Color, Object, ObjectId, Scene, Shape};
+use engine::{Anchor, Camera, Color, Object, ObjectId, Scene, Shape, Text};
 use glam::{Vec2, Vec3, vec2, vec3};
 
 use crate::rules::{BOARD_SIZE, Cell};
@@ -23,6 +23,17 @@ const BORDER_HEIGHT: f32 = 0.4;
 const HEAD_SIZE: f32 = 0.95;
 const BODY_SIZE: f32 = 0.8;
 const FOOD_SIZE: f32 = 0.5;
+
+const SCORE_COLOR: Color = Color::rgb(255, 255, 255);
+const CONTROLS_COLOR: Color = Color::rgb(150, 160, 185);
+
+// Text sizes are fractions of the smallest side of the window.
+const SCORE_SIZE: f32 = 0.05;
+/// Small enough for the whole line to fit in a square window.
+const CONTROLS_SIZE: f32 = 0.024;
+
+const CONTROLS: &str =
+    "Flèches ou ZQSD : diriger  ·  Entrée : jouer  ·  Espace : pause  ·  Échap : quitter";
 
 /// Shows the whole board, seen from the front and above.
 pub fn camera() -> Camera {
@@ -98,6 +109,27 @@ pub fn add_food(scene: &mut Scene, cell: Cell) {
     let place = vec2(cell.column as f32, cell.row as f32);
     // No identifier: food must not glide from one place to the next.
     add_cube(scene, None, place, FOOD_SIZE, FOOD_COLOR);
+}
+
+pub fn add_score(scene: &mut Scene, score: usize) {
+    scene.add_text(Text {
+        content: format!("Score : {score}"),
+        anchor: Anchor::TopLeft,
+        offset: vec2(0.03, -0.02),
+        size: SCORE_SIZE,
+        color: SCORE_COLOR,
+    });
+}
+
+/// Adds a reminder of the keys, the same at every moment of the game.
+pub fn add_controls(scene: &mut Scene) {
+    scene.add_text(Text {
+        content: CONTROLS.into(),
+        anchor: Anchor::Bottom,
+        offset: vec2(0.0, 0.01),
+        size: CONTROLS_SIZE,
+        color: CONTROLS_COLOR,
+    });
 }
 
 /// Adds a cube resting on the board.
