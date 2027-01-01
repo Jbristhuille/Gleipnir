@@ -9,6 +9,11 @@ pub const BOARD_SIZE: usize = 16;
 
 const INITIAL_LENGTH: usize = 3;
 
+// Speeds are in cells per second.
+const INITIAL_SPEED: f32 = 6.0;
+const SPEED_GAIN_PER_FOOD: f32 = 0.2;
+const MAX_SPEED: f32 = 12.0;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Direction {
     Up,
@@ -93,6 +98,12 @@ impl Round {
     /// Returns how many times the snake has eaten.
     pub fn score(&self) -> usize {
         self.snake.len() - INITIAL_LENGTH
+    }
+
+    /// Returns how fast the snake should move, in cells per second. It increases with the score.
+    pub fn speed(&self) -> f32 {
+        let speed = INITIAL_SPEED + SPEED_GAIN_PER_FOOD * self.score() as f32;
+        speed.min(MAX_SPEED)
     }
 
     pub fn status(&self) -> Status {
@@ -323,6 +334,21 @@ mod tests {
         round.step(Right);
         assert_eq!(round.status(), Status::Playing);
         assert_eq!(positions(&round), [(6, 5), (5, 5), (5, 6), (6, 6)]);
+    }
+
+    #[test]
+    fn speed_increases_with_each_food_up_to_a_limit() {
+        // A straight snake is enough to get a score, even if it would not fit on the board.
+        let speed_at = |score| {
+            let snake: Vec<_> = (0..INITIAL_LENGTH + score).map(|x| (x, 0)).collect();
+            round_with(&snake).speed()
+        };
+        assert_eq!(speed_at(0), 6.0);
+        assert!((speed_at(1) - 6.2).abs() < 1e-4);
+        assert!((speed_at(20) - 10.0).abs() < 1e-4);
+        assert!((speed_at(30) - 12.0).abs() < 1e-4);
+        assert_eq!(speed_at(31), 12.0);
+        assert_eq!(speed_at(200), 12.0);
     }
 
     /// Direction to follow from a cell to go through the whole board, and back to the start: up
