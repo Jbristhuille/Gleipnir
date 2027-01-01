@@ -75,3 +75,22 @@ Pour relier un objet d'une scène à la suivante, le moteur s'appuie sur un **id
 Le moteur ne retient ces deux scènes que pour les comparer : le jeu décrit toujours tout, et n'a rien à tenir à jour de son côté.
 
 En contrepartie, l'affichage a jusqu'à une mise à jour de retard sur la simulation, soit environ 17 ms.
+
+## Clavier
+
+Le moteur transmet au jeu les touches pressées, et le jeu décide de leur effet, y compris pour quitter.
+
+Les touches sont repérées par leur **position** et non par le caractère qu'elles produisent : des contrôles pensés pour une disposition de clavier restent ainsi sous les mêmes doigts sur une autre. Leurs noms suivent la norme W3C [UI Events code](https://www.w3.org/TR/uievents-code/), également utilisée par les navigateurs web. Elle évite d'inventer nos propres noms et couvre déjà toutes les touches dont un jeu pourrait avoir besoin.
+
+Cette norme prend le clavier américain comme référence. Un code ne correspond donc pas toujours à la lettre imprimée sur la touche :
+
+| Code | Clavier QWERTY | Clavier AZERTY |
+|---|---|---|
+| `KeyW` | W | Z |
+| `KeyA` | A | Q |
+| `KeyS` | S | S |
+| `KeyD` | D | D |
+
+Ces codes ne conviennent pas à la saisie de texte, qui dépend au contraire du caractère produit.
+
+Maintenir une touche compte pour un seul appui : les répétitions envoyées par le système sont ignorées, car leur rythme dépend des réglages de chacun.
