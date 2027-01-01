@@ -39,3 +39,16 @@ L'idée vient des jeux de plateforme récents, qui acceptent un saut demandé ju
 - **L'affichage** : comment la tête rejoint sa nouvelle trajectoire. La faire pivoter ou réagir dès l'appui, avant même le virage, pourrait aussi aider.
 - **La vitesse de départ** : l'attente diminue quand le serpent accélère. Partir plus vite réduirait donc la lourdeur, mais rendrait le début plus difficile.
 - **Les images préparées d'avance** : wgpu en autorise deux par défaut. Passer à une réduirait le retard pour tous les jeux, avec un risque de saccades à mesurer.
+
+## Suivi
+
+### 2027-01-01 19:40 — Claude
+
+Choix validés au cadrage :
+
+- **Tolérance** : un virage demandé dans les premiers 40 % d'une case, parcourue tout droit, annule le dernier pas et le rejoue dans la bonne direction. Le jeu garde pour cela une copie de la partie avant chaque pas. La durée est à régler en jouant.
+- **Sauvetage** : la même règle annule une défaite contre un mur ou le corps.
+- **Sécurité** : si le virage corrigé faisait perdre, il attend la case suivante.
+- **Affichage** : la tête rejoint sa nouvelle trajectoire en diagonale, pendant le reste de la case.
+- **Moteur** : une seule image préparée d'avance au lieu de deux. L'interpolation et ses 17 ms de retard sont conservées, sans quoi le mouvement redeviendrait saccadé sur les écrans rapides.
+- **Écarté pour l'instant** : la vitesse de départ et une réaction de la tête dès l'appui, pour juger d'abord l'effet de ces changements.
