@@ -56,4 +56,6 @@ VS Code propose d'installer les deux extensions recommandées à l'ouverture du 
 
 Dans l'onglet « Exécuter et déboguer », choisir le profil « Snake », puis le lancer avec F5. Le jeu est recompilé si le code a changé, puis démarre. Un clic dans la marge, à gauche d'un numéro de ligne, pose un point d'arrêt : l'exécution s'y interrompt et les variables sont consultables, dans le jeu comme dans le moteur.
 
+Le profil « Snake (measure performance) » lance la version optimisée et enregistre le temps de calcul de chaque image, comme décrit dans la page [Performance](performance.md). Le démarrer avec Ctrl+F5 plutôt que F5 : sans débogueur, il ne risque pas de fausser la mesure.
+
 Si la compilation échoue, les erreurs apparaissent dans le panneau « Problèmes ». VS Code peut alors proposer de lancer quand même le jeu, dans sa version précédente : il vaut mieux refuser. Le réglage `debug.onTaskErrors`, à la valeur `showErrors`, évite la question.

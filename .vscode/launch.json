@@ -12,6 +12,16 @@
       "environment": [{ "name": "GLEIPNIR_FPS", "value": "1" }]
     },
     {
+      "name": "Snake (measure performance)",
+      "type": "cppvsdbg",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/target/release/snake.exe",
+      "preLaunchTask": "build snake (release)",
+      "console": "integratedTerminal",
+      "environment": [{ "name": "GLEIPNIR_PROFILE", "value": "target/profile.csv" }]
+    },
+    {
       "name": "Viewer (docs & tickets)",
       "type": "node",
       "request": "launch",

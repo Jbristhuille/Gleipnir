@@ -9,6 +9,15 @@
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": "$rustc",
       "presentation": { "reveal": "silent", "clear": true }
+    },
+    {
+      "label": "build snake (release)",
+      "type": "process",
+      "command": "cargo",
+      "args": ["build", "-p", "snake", "--release"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": "$rustc",
+      "presentation": { "reveal": "silent", "clear": true }
     }
   ]
 }

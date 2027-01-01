@@ -22,6 +22,8 @@ Le résumé donne trois valeurs. La **médiane** représente une image ordinaire
 5. Recommencer deux fois, et retenir la série dont la médiane CPU est au milieu.
 6. Arrêter l'enregistrement avec `$env:GLEIPNIR_PROFILE=''`.
 
+Depuis VS Code, le profil « [Snake (measure performance)](setup.md#lancer-et-déboguer-depuis-vs-code) » remplace les étapes 2 et 6.
+
 Le fichier contient une ligne par image : l'instant en secondes, puis les temps CPU et GPU en millisecondes. Il s'ouvre dans un tableur, pour en tirer un graphique par exemple. Il est remplacé à chaque lancement, et pèse environ 5 Mo par heure à 60 images par seconde.
 
 ## Limites
