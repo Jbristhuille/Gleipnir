@@ -7,4 +7,5 @@ publish.workspace = true
 
 [dependencies]
 engine = { path = "../../engine" }
+fastrand = "2.5.0"
 glam.workspace = true
