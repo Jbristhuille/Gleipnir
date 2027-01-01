@@ -15,7 +15,7 @@ Ce document décrit la manière dont le travail est organisé et mené sur Gleip
 
 **Demandes.** Claude peut suggérer une idée ou signaler un problème, mais ne crée un ticket que si l'humain le demande.
 
-**Ouverture.** Le passage d'un ticket dans les tâches actives fait l'objet d'un commit à part, avant le cadrage et la réalisation. Il ne risque ainsi pas d'être mêlé au traitement du ticket.
+**Ouverture.** Le passage d'un ticket dans les tâches actives fait l'objet d'un commit à part, avant le cadrage et la réalisation. Il ne risque ainsi pas d'être mêlé au traitement du ticket. Dès que l'humain demande d'attaquer un ticket, Claude crée ce commit sans autre validation.
 
 **Spécifications.** Elles sont dans le ticket, sans document séparé. Ce qui reste vrai après la tâche va dans la documentation.
 
@@ -44,7 +44,7 @@ Pour une petite tâche, quelques phrases suffisent dans le ticket et le cadrage 
 
 ## Les rôles de l'humain et de Claude
 
-Claude peut suggérer des tâches, rédiger les tickets demandés, implémenter, tester et mettre à jour la documentation. L'humain reste décisionnaire : il initie chaque demande, valide les décisions importantes, les détails d'implémentation et chaque commit avant sa création, et se charge lui-même de pousser vers GitHub.
+Claude peut suggérer des tâches, rédiger les tickets demandés, implémenter, tester et mettre à jour la documentation. L'humain reste décisionnaire : il initie chaque demande, valide les décisions importantes, les détails d'implémentation et chaque commit avant sa création (sauf l'[ouverture](#la-boucle-de-travail) d'un ticket), et se charge lui-même de pousser vers GitHub.
 
 Le workflow est conçu pour que l'humain puisse tout faire seul : chaque étape repose sur des fichiers texte et des commandes Git ordinaires.
 
