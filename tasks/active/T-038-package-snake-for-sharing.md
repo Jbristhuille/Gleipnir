@@ -39,3 +39,19 @@ L'exécutable n'est pas signé : Windows affichera probablement un avertissement
 - **La forme de la commande** : un script du dossier `tools/`, ou une simple suite de commandes documentée. Elle devrait pouvoir servir aux prochains jeux.
 - **L'icône** du programme, facultative.
 - **Les systèmes** : Windows seulement, sauf besoin réel.
+
+## Suivi
+
+### 2027-01-01 23:51 — Claude
+
+Choix validés au cadrage :
+
+- **Partage** : un zip envoyé directement, par exemple sur Discord. Il est produit par une seule commande, sans publication automatique.
+- **Avertissement de Windows** : accepté. Une signature payante ne l'éviterait pas pour quelques testeurs, car Windows se fie surtout à la réputation du programme. Le zip contient un `LISEZMOI.txt` qui explique comment passer l'avertissement.
+- **Icône** : oui.
+
+Options écartées :
+
+- **Microsoft Store** : sans avertissement, mais chaque version passe une validation, ce qui est trop lourd pour faire essayer le jeu à des amis.
+- **itch.io** : une vraie page de jeu, mais à tenir à jour, et l'avertissement resterait.
+- **Version web** : sans téléchargement ni avertissement, mais elle demande d'adapter le moteur. Aucun travail n'est prévu, la question sera reprise si le besoin revient.
