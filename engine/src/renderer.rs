@@ -1,28 +1,22 @@
-//! Drawing on the graphics card. This is the only module that knows about wgpu.
+//! Drawing on the graphics card. Only this module and its submodules know about wgpu.
 
-use std::{error::Error, mem::size_of};
+mod objects;
 
-use bytemuck::{bytes_of, cast_slice};
-use glam::{Mat4, Vec3};
+use std::error::Error;
+
+use glam::Vec3;
 use pollster::block_on;
 use wgpu::{
-    Adapter, BindGroup, BindGroupDescriptor, BindGroupEntry, Buffer, BufferDescriptor,
-    BufferUsages, Color, CommandEncoderDescriptor, CompareFunction, CurrentSurfaceTexture,
-    DepthStencilState, Device, DeviceDescriptor, DisplayAndWindowHandle, Extent3d, Face,
-    FragmentState, Instance, InstanceDescriptor, LoadOp, MultisampleState, Operations, PresentMode,
-    PrimitiveState, Queue, RenderPassColorAttachment, RenderPassDepthStencilAttachment,
-    RenderPassDescriptor, RenderPipeline, RenderPipelineDescriptor, RequestAdapterOptions, StoreOp,
-    Surface, SurfaceConfiguration, SurfaceTarget, SurfaceTexture, TextureDescriptor,
-    TextureDimension, TextureFormat, TextureUsages, TextureView, TextureViewDescriptor,
-    VertexBufferLayout, VertexState, VertexStepMode, include_wgsl,
-    util::{BufferInitDescriptor, DeviceExt},
-    vertex_attr_array,
+    Adapter, Color, CommandEncoderDescriptor, CurrentSurfaceTexture, Device, DeviceDescriptor,
+    DisplayAndWindowHandle, Extent3d, Instance, InstanceDescriptor, LoadOp, Operations,
+    PresentMode, Queue, RenderPassColorAttachment, RenderPassDepthStencilAttachment,
+    RenderPassDescriptor, RequestAdapterOptions, StoreOp, Surface, SurfaceConfiguration,
+    SurfaceTarget, SurfaceTexture, TextureDescriptor, TextureDimension, TextureFormat,
+    TextureUsages, TextureView, TextureViewDescriptor,
 };
 
-use crate::{
-    camera::Camera,
-    cube::{self, Vertex},
-};
+use self::objects::Cube;
+use crate::camera::Camera;
 
 /// Very dark blue-gray, in linear color space. Fixed here until the visual style (T-025).
 const BACKGROUND: Color = Color {
@@ -48,17 +42,6 @@ pub struct Renderer {
     depth: TextureView,
     cube: Cube,
     camera: Camera,
-}
-
-/// What the graphics card needs to draw the cube.
-struct Cube {
-    pipeline: RenderPipeline,
-    vertices: Buffer,
-    vertex_count: u32,
-    /// Holds the camera matrix, updated before each image.
-    view_projection: Buffer,
-    /// Gives the shader access to the camera matrix.
-    bindings: BindGroup,
 }
 
 impl Renderer {
@@ -134,8 +117,7 @@ impl Renderer {
     fn draw_scene(&self, frame: &SurfaceTexture) {
         let aspect_ratio = self.config.width as f32 / self.config.height as f32;
         let view_projection = self.camera.view_projection(aspect_ratio);
-        self.queue
-            .write_buffer(&self.cube.view_projection, 0, bytes_of(&view_projection));
+        self.cube.prepare(&self.queue, view_projection);
 
         let view = frame.texture.create_view(&TextureViewDescriptor::default());
         let color = RenderPassColorAttachment {
@@ -165,10 +147,7 @@ impl Renderer {
             .device
             .create_command_encoder(&CommandEncoderDescriptor::default());
         let mut pass = encoder.begin_render_pass(&descriptor);
-        pass.set_pipeline(&self.cube.pipeline);
-        pass.set_bind_group(0, &self.cube.bindings, &[]);
-        pass.set_vertex_buffer(0, self.cube.vertices.slice(..));
-        pass.draw(0..self.cube.vertex_count, 0..1);
+        self.cube.draw(&mut pass);
         // Dropping the pass ends it.
         drop(pass);
         self.queue.submit([encoder.finish()]);
@@ -184,92 +163,6 @@ impl Renderer {
     fn is_minimized(&self) -> bool {
         self.config.width == 0 || self.config.height == 0
     }
-}
-
-impl Cube {
-    /// Sends the cube to the graphics card, and prepares how to draw it.
-    fn new(device: &Device, color_format: TextureFormat) -> Self {
-        let pipeline = create_pipeline(device, color_format);
-
-        let vertices = cube::vertices();
-        let vertex_buffer = device.create_buffer_init(&BufferInitDescriptor {
-            label: Some("cube vertices"),
-            contents: cast_slice(&vertices),
-            usage: BufferUsages::VERTEX,
-        });
-
-        let view_projection = device.create_buffer(&BufferDescriptor {
-            label: Some("view projection"),
-            size: size_of::<Mat4>() as u64,
-            usage: BufferUsages::UNIFORM | BufferUsages::COPY_DST,
-            mapped_at_creation: false,
-        });
-        let bindings = device.create_bind_group(&BindGroupDescriptor {
-            label: Some("cube bindings"),
-            layout: &pipeline.get_bind_group_layout(0),
-            entries: &[BindGroupEntry {
-                binding: 0,
-                resource: view_projection.as_entire_binding(),
-            }],
-        });
-
-        Self {
-            pipeline,
-            vertices: vertex_buffer,
-            vertex_count: vertices.len() as u32,
-            view_projection,
-            bindings,
-        }
-    }
-}
-
-/// Describes how triangles become pixels: shader, data layout, hidden faces and depth.
-fn create_pipeline(device: &Device, color_format: TextureFormat) -> RenderPipeline {
-    let shader = device.create_shader_module(include_wgsl!("cube.wgsl"));
-
-    let vertex_layout = VertexBufferLayout {
-        array_stride: size_of::<Vertex>() as u64,
-        step_mode: VertexStepMode::Vertex,
-        attributes: &vertex_attr_array![0 => Float32x3, 1 => Float32x3],
-    };
-    let vertex = VertexState {
-        module: &shader,
-        entry_point: Some("vertex_main"),
-        compilation_options: Default::default(),
-        buffers: &[Some(vertex_layout)],
-    };
-    let fragment = FragmentState {
-        module: &shader,
-        entry_point: Some("fragment_main"),
-        compilation_options: Default::default(),
-        targets: &[Some(color_format.into())],
-    };
-
-    // Faces turned away from the camera are never visible on a closed shape.
-    let primitive = PrimitiveState {
-        cull_mode: Some(Face::Back),
-        ..Default::default()
-    };
-    // Only keep a point if nothing closer has been drawn.
-    let depth_stencil = DepthStencilState {
-        format: DEPTH_FORMAT,
-        depth_write_enabled: Some(true),
-        depth_compare: Some(CompareFunction::Less),
-        stencil: Default::default(),
-        bias: Default::default(),
-    };
-
-    device.create_render_pipeline(&RenderPipelineDescriptor {
-        label: Some("cube"),
-        layout: None,
-        vertex,
-        primitive,
-        depth_stencil: Some(depth_stencil),
-        multisample: MultisampleState::default(),
-        fragment: Some(fragment),
-        multiview_mask: None,
-        cache: None,
-    })
 }
 
 /// Creates the depth buffer, which must have the same size as the image.
