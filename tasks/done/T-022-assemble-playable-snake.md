@@ -37,3 +37,7 @@ Choix validés au cadrage :
 - **Nourriture** : les règles la considèrent mangée dès que la tête commence à entrer dans sa case. L'ancienne reste donc affichée jusqu'à l'arrivée de la tête, et la nouvelle apparaît à ce moment.
 - **Départ** : dès l'ouverture, comme prévu. Sans appui, le mur est atteint en un peu plus d'une seconde, jusqu'à l'accueil de T-029.
 - **Code** : `glide.rs` pour la progression et les positions, `drawing.rs` pour l'affichage, `main.rs` pour le clavier et l'enchaînement.
+
+### 2027-01-01 19:38 — Claude
+
+Premiers essais : le jeu fonctionne bien, mais les contrôles donnent une impression de lourdeur, les virages semblant pris un peu tard. Le sujet est traité dans T-035.
