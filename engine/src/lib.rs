@@ -7,6 +7,7 @@ mod frame_rate;
 mod game;
 mod input;
 mod interpolation;
+mod profile;
 mod renderer;
 mod scene;
 mod text;

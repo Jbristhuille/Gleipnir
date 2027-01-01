@@ -1,23 +1,27 @@
 //! Drawing on the graphics card. Only this module and its submodules know about wgpu.
 
 mod glyph_atlas;
+mod gpu_timer;
 mod objects;
 mod texts;
 
-use std::error::Error;
+use std::{
+    error::Error,
+    time::{Duration, Instant},
+};
 
 use glam::uvec2;
 use pollster::block_on;
 use wgpu::{
     Adapter, Color, CommandEncoderDescriptor, CurrentSurfaceTexture, Device, DeviceDescriptor,
-    DisplayAndWindowHandle, Extent3d, Instance, InstanceDescriptor, LoadOp, Operations,
+    DisplayAndWindowHandle, Extent3d, Features, Instance, InstanceDescriptor, LoadOp, Operations,
     PresentMode, Queue, RenderPassColorAttachment, RenderPassDepthStencilAttachment,
     RenderPassDescriptor, RequestAdapterOptions, StoreOp, Surface, SurfaceConfiguration,
     SurfaceTarget, SurfaceTexture, TextureDescriptor, TextureDimension, TextureFormat,
     TextureUsages, TextureView, TextureViewDescriptor,
 };
 
-use self::{objects::Objects, texts::Texts};
+use self::{gpu_timer::GpuTimer, objects::Objects, texts::Texts};
 use crate::scene::Scene;
 
 const DEPTH_FORMAT: TextureFormat = TextureFormat::Depth32Float;
@@ -36,24 +40,34 @@ pub struct Renderer {
     depth: TextureView,
     objects: Objects,
     texts: Texts,
+    /// Only present when the graphics card is measured.
+    gpu_timer: Option<GpuTimer>,
 }
 
 impl Renderer {
-    /// Connects to the graphics card. Sizes are in physical pixels.
+    /// Connects to the graphics card. Sizes are in physical pixels. The time spent by the card on
+    /// each image is measured on request, if the card is able to.
     pub fn new(
         window: impl DisplayAndWindowHandle + 'static,
         width: u32,
         height: u32,
+        measure: bool,
     ) -> Result<Self, Box<dyn Error>> {
         let (surface, adapter) = find_graphics_card(window)?;
         let config = choose_config(&surface, &adapter, width, height)?;
-        let (device, queue) = block_on(adapter.request_device(&DeviceDescriptor::default()))
+        let measure = measure && adapter.features().contains(Features::TIMESTAMP_QUERY);
+        let mut descriptor = DeviceDescriptor::default();
+        if measure {
+            descriptor.required_features |= Features::TIMESTAMP_QUERY;
+        }
+        let (device, queue) = block_on(adapter.request_device(&descriptor))
             .map_err(|error| format!("the graphics card could not be initialized ({error})"))?;
 
         let renderer = Self {
             depth: create_depth(&device, &config),
             objects: Objects::new(&device, config.format),
             texts: Texts::new(&device, config.format)?,
+            gpu_timer: measure.then(|| GpuTimer::new(&device, &queue)),
             surface,
             config,
             device,
@@ -71,17 +85,35 @@ impl Renderer {
         self.configure_surface();
     }
 
-    /// Draws one image and sends it to the screen.
-    pub fn draw(&mut self, scene: &Scene) -> Result<(), Box<dyn Error>> {
+    /// Draws one image and sends it to the screen. Returns the time spent waiting for the screen,
+    /// or nothing if the image was skipped.
+    pub fn draw(&mut self, scene: &Scene) -> Result<Option<Duration>, Box<dyn Error>> {
         if self.is_minimized() {
-            return Ok(());
+            return Ok(None);
         }
 
-        if let Some(frame) = self.next_frame()? {
-            self.draw_scene(&frame, scene);
-            self.queue.present(frame);
+        let start = Instant::now();
+        let Some(frame) = self.next_frame()? else {
+            return Ok(None);
+        };
+        let mut waiting = start.elapsed();
+
+        self.draw_scene(&frame, scene);
+
+        // Depending on the driver, the wait can also take place here.
+        let start = Instant::now();
+        self.queue.present(frame);
+        waiting += start.elapsed();
+        Ok(Some(waiting))
+    }
+
+    /// Returns the times measured by the graphics card since the last call, each with the number
+    /// of its image. Images are counted from 0, without the skipped ones.
+    pub fn take_gpu_times(&mut self) -> Vec<(usize, Duration)> {
+        match &mut self.gpu_timer {
+            Some(timer) => timer.collect(&self.device),
+            None => Vec::new(),
         }
-        Ok(())
     }
 
     /// Returns the image to draw into, or nothing if this one should be skipped.
@@ -136,7 +168,11 @@ impl Renderer {
             }),
             stencil_ops: None,
         };
+        let measure = self.gpu_timer.as_mut().and_then(GpuTimer::start_image);
+        // Both are present, or neither.
+        let measure = self.gpu_timer.as_ref().zip(measure);
         let descriptor = RenderPassDescriptor {
+            timestamp_writes: measure.as_ref().map(|(timer, _)| timer.timestamp_writes()),
             color_attachments: &[Some(color)],
             depth_stencil_attachment: Some(depth),
             ..Default::default()
@@ -150,7 +186,13 @@ impl Renderer {
         self.texts.draw(&mut pass);
         // Dropping the pass ends it.
         drop(pass);
+        if let Some((timer, measure)) = &measure {
+            timer.resolve(&mut encoder, measure);
+        }
         self.queue.submit([encoder.finish()]);
+        if let Some((timer, measure)) = measure {
+            timer.request(measure);
+        }
     }
 
     /// Applies the configuration, except when minimized: wgpu rejects empty surfaces.

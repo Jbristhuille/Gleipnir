@@ -3,6 +3,7 @@
 use std::{
     env,
     error::Error,
+    path::Path,
     sync::Arc,
     time::{Duration, Instant},
 };
@@ -22,12 +23,17 @@ use crate::{
     game::Game,
     input::{Context, KeyCode},
     interpolation::SceneHistory,
+    profile::Profile,
     renderer::Renderer,
     scene::Scene,
 };
 
 /// Set this environment variable to 1 to show the frame rate in the window title.
 const SHOW_FPS_VARIABLE: &str = "GLEIPNIR_FPS";
+
+/// Set this environment variable to the path of a file to record the time spent on each image.
+/// Nothing is measured without it.
+const PROFILE_VARIABLE: &str = "GLEIPNIR_PROFILE";
 
 /// What a game chooses about its window.
 pub struct WindowConfig {
@@ -48,10 +54,16 @@ pub fn run<G: Game>(config: WindowConfig) -> Result<(), Box<dyn Error>> {
     };
     event_loop.run_app(&mut app)?;
 
-    match app.error {
-        Some(error) => Err(error),
-        None => Ok(()),
+    if let Some(error) = app.error {
+        return Err(error);
     }
+    if let Some(profile) = app.session.and_then(|session| session.profile) {
+        let summary = profile
+            .finish()
+            .map_err(|error| format!("the measures could not be saved ({error})"))?;
+        println!("{summary}");
+    }
+    Ok(())
 }
 
 /// Receives events from winit.
@@ -75,16 +87,21 @@ struct Session<G> {
     last_image: Instant,
     /// Only present when the frame rate is shown.
     frame_rate: Option<FrameRateMeter>,
+    /// Only present when the time spent on each image is recorded.
+    profile: Option<Profile>,
+    started_at: Instant,
 }
 
 impl<G: Game> Session<G> {
     fn start(event_loop: &ActiveEventLoop, config: &WindowConfig) -> Result<Self, Box<dyn Error>> {
+        let profile = create_profile()?;
+
         let attributes = Window::default_attributes()
             .with_title(&config.title)
             .with_inner_size(LogicalSize::new(config.width, config.height));
         let window = Arc::new(event_loop.create_window(attributes)?);
         let size = window.inner_size();
-        let renderer = Renderer::new(window.clone(), size.width, size.height)?;
+        let renderer = Renderer::new(window.clone(), size.width, size.height, profile.is_some())?;
 
         let game = G::new();
         let mut first_scene = Scene::default();
@@ -102,6 +119,8 @@ impl<G: Game> Session<G> {
             clock: Clock::default(),
             last_image: Instant::now(),
             frame_rate: show_fps.then(FrameRateMeter::default),
+            profile,
+            started_at: Instant::now(),
         })
     }
 
@@ -147,10 +166,24 @@ impl<G: Game> Session<G> {
 
         let scene = self.history.at(self.clock.interpolation());
         // Waits for the screen when it is not ready, which sets the pace of the loop.
-        self.renderer.draw(scene)?;
+        let waiting = self.renderer.draw(scene)?;
+        if let Some(waiting) = waiting {
+            self.record_times(now, now.elapsed().saturating_sub(waiting));
+        }
 
         self.window.request_redraw();
         Ok(())
+    }
+
+    /// Records the time spent on an image, and the answers of the graphics card for earlier ones.
+    fn record_times(&mut self, image_start: Instant, cpu: Duration) {
+        let Some(profile) = &mut self.profile else {
+            return;
+        };
+        profile.add_image(image_start - self.started_at, cpu);
+        for (image, gpu) in self.renderer.take_gpu_times() {
+            profile.set_gpu_time(image, gpu);
+        }
     }
 
     /// Counts an image, and updates the title from time to time.
@@ -214,6 +247,17 @@ impl<G: Game> ApplicationHandler for App<G> {
             _ => {}
         }
     }
+}
+
+/// Prepares to record the time spent on each image, if asked to.
+fn create_profile() -> Result<Option<Profile>, Box<dyn Error>> {
+    let Some(path) = env::var_os(PROFILE_VARIABLE).filter(|path| !path.is_empty()) else {
+        return Ok(None);
+    };
+    let path = Path::new(&path);
+    let profile = Profile::create(path)
+        .map_err(|error| format!("{} could not be created ({error})", path.display()))?;
+    Ok(Some(profile))
 }
 
 /// Translates a key from winit, if games can use it.
