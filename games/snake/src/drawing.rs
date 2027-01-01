@@ -1,13 +1,30 @@
 //! How the game looks.
 
-use engine::{Color, Object, Scene, Shape};
-use glam::{Vec3, vec3};
+use engine::{Camera, Color, Object, ObjectId, Scene, Shape};
+use glam::{Vec2, Vec3, vec2, vec3};
 
-use crate::rules::BOARD_SIZE;
+use crate::rules::{BOARD_SIZE, Cell};
 
 const TILE_THICKNESS: f32 = 0.2;
 
 const TILE_COLORS: [Color; 2] = [Color::rgb(44, 50, 66), Color::rgb(52, 59, 77)];
+const HEAD_COLOR: Color = Color::rgb(150, 235, 130);
+const BODY_COLOR: Color = Color::rgb(80, 180, 85);
+const FOOD_COLOR: Color = Color::rgb(240, 95, 50);
+
+// Sizes are in cells. The head is large enough to hide the food it eats.
+const HEAD_SIZE: f32 = 0.95;
+const BODY_SIZE: f32 = 0.8;
+const FOOD_SIZE: f32 = 0.5;
+
+/// Shows the whole board, seen from the front and above.
+pub fn camera() -> Camera {
+    Camera {
+        target: Vec3::ZERO,
+        pitch: 60_f32.to_radians(),
+        visible_area: vec3(18.0, 2.0, 18.0),
+    }
+}
 
 /// Adds one tile per cell. The top of the board is at a height of zero.
 pub fn add_board(scene: &mut Scene) {
@@ -18,7 +35,8 @@ pub fn add_board(scene: &mut Scene) {
             scene.add(Object {
                 id: None,
                 shape: Shape::Cube,
-                position: cell_center(column, row) - Vec3::Y * TILE_THICKNESS / 2.0,
+                position: board_position(vec2(column as f32, row as f32))
+                    - Vec3::Y * TILE_THICKNESS / 2.0,
                 size: vec3(1.0, TILE_THICKNESS, 1.0),
                 color: TILE_COLORS[(row + column) % 2],
             });
@@ -26,10 +44,40 @@ pub fn add_board(scene: &mut Scene) {
     }
 }
 
-/// Returns the center of a cell, on top of the board. Row 0 is the furthest from the player.
-pub fn cell_center(column: usize, row: usize) -> Vec3 {
-    let offset = (BOARD_SIZE as f32 - 1.0) / 2.0;
-    vec3(column as f32 - offset, 0.0, row as f32 - offset)
+/// Adds the snake, given the identifier and the place of each part, from head to tail.
+pub fn add_snake(scene: &mut Scene, parts: impl Iterator<Item = (ObjectId, Vec2)>) {
+    for (index, (id, place)) in parts.enumerate() {
+        let (size, color) = if index == 0 {
+            (HEAD_SIZE, HEAD_COLOR)
+        } else {
+            (BODY_SIZE, BODY_COLOR)
+        };
+        add_cube(scene, Some(id), place, size, color);
+    }
+}
+
+pub fn add_food(scene: &mut Scene, cell: Cell) {
+    let place = vec2(cell.column as f32, cell.row as f32);
+    // No identifier: food must not glide from one place to the next.
+    add_cube(scene, None, place, FOOD_SIZE, FOOD_COLOR);
+}
+
+/// Adds a cube resting on the board.
+fn add_cube(scene: &mut Scene, id: Option<ObjectId>, place: Vec2, size: f32, color: Color) {
+    scene.add(Object {
+        id,
+        shape: Shape::Cube,
+        position: board_position(place) + Vec3::Y * size / 2.0,
+        size: Vec3::splat(size),
+        color,
+    });
+}
+
+/// Converts a column and a row to a position on top of the board. Whole numbers are the centers of
+/// cells. Row 0 is the furthest from the player.
+fn board_position(place: Vec2) -> Vec3 {
+    let center = (BOARD_SIZE as f32 - 1.0) / 2.0;
+    vec3(place.x - center, 0.0, place.y - center)
 }
 
 #[cfg(test)]

@@ -42,7 +42,7 @@ pub struct Cell {
 
 impl Cell {
     /// Returns the next cell in a direction, or nothing past the edge of the board.
-    fn neighbor(self, direction: Direction) -> Option<Cell> {
+    pub fn neighbor(self, direction: Direction) -> Option<Cell> {
         let (columns, rows) = match direction {
             Direction::Up => (0, -1),
             Direction::Down => (0, 1),
@@ -86,7 +86,8 @@ impl Round {
         Self::with_snake(snake.collect(), rng)
     }
 
-    fn with_snake(snake: VecDeque<Cell>, rng: Rng) -> Self {
+    /// Places a snake on the given cells, from head to tail.
+    pub fn with_snake(snake: VecDeque<Cell>, rng: Rng) -> Self {
         let mut round = Self {
             snake,
             food: None,
@@ -167,6 +168,23 @@ impl Round {
             .iter()
             .take(without_tail)
             .any(|part| *part == cell)
+    }
+}
+
+/// Direction to follow from a cell to go through the whole board, and back to the start: up
+/// along the left side, then down in zigzags.
+#[cfg(test)]
+pub fn full_circuit(cell: Cell) -> Direction {
+    use Direction::{Down, Left, Right, Up};
+    const LAST: usize = BOARD_SIZE - 1;
+
+    let goes_right = cell.row % 2 == 0;
+    match cell.column {
+        0 if cell.row > 0 => Up,
+        LAST if goes_right => Down,
+        1 if !goes_right && cell.row < LAST => Down,
+        _ if goes_right => Right,
+        _ => Left,
     }
 }
 
@@ -360,19 +378,6 @@ mod tests {
         assert!((speed_at(30) - 12.0).abs() < 1e-4);
         assert_eq!(speed_at(31), 12.0);
         assert_eq!(speed_at(200), 12.0);
-    }
-
-    /// Direction to follow from a cell to go through the whole board, and back to the start: up
-    /// along the left side, then down in zigzags.
-    fn full_circuit(cell: Cell) -> Direction {
-        let goes_right = cell.row % 2 == 0;
-        match cell.column {
-            0 if cell.row > 0 => Up,
-            LAST if goes_right => Down,
-            1 if !goes_right && cell.row < LAST => Down,
-            _ if goes_right => Right,
-            _ => Left,
-        }
     }
 
     #[test]

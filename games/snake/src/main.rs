@@ -1,19 +1,18 @@
 mod drawing;
-// These modules are only used by their tests until the game is assembled (T-022).
-#[allow(dead_code)]
+mod glide;
 mod rules;
-#[allow(dead_code)]
 mod steering;
 
 use std::error::Error;
 
-use engine::{
-    Camera, Color, Context, Game, KeyCode, Object, ObjectId, Scene, Shape, UPDATE_SECONDS,
-    WindowConfig,
-};
-use glam::{Vec3, vec3};
+use engine::{Context, Game, KeyCode, ObjectId, Scene, WindowConfig};
+use fastrand::Rng;
 
-use drawing::{add_board, cell_center};
+use crate::{
+    glide::Glide,
+    rules::{Direction, Round},
+    steering::Steering,
+};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let config = WindowConfig {
@@ -25,18 +24,21 @@ fn main() -> Result<(), Box<dyn Error>> {
 }
 
 struct Snake {
-    /// A cube driven by the player, to check the keyboard until the real game (T-022).
-    driven_cube: DrivenCube,
+    round: Round,
+    steering: Steering,
+    glide: Glide,
+    /// Identifies each part of the snake, from head to tail, so that the engine smooths it.
+    part_ids: Vec<ObjectId>,
 }
 
 impl Game for Snake {
     fn new() -> Self {
+        let round = Round::new(Rng::new());
         Self {
-            driven_cube: DrivenCube {
-                id: ObjectId::unique(),
-                position: vec3(0.5, 0.5, 2.5),
-                direction: Vec3::ZERO,
-            },
+            steering: Steering::new(Direction::Right),
+            glide: Glide::new(&round),
+            part_ids: round.snake().iter().map(|_| ObjectId::unique()).collect(),
+            round,
         }
     }
 
@@ -46,82 +48,35 @@ impl Game for Snake {
                 context.quit();
             }
             if let Some(direction) = direction_of(*key) {
-                self.driven_cube.direction = direction;
+                self.steering.turn(direction);
             }
         }
-        self.driven_cube.update();
+
+        self.glide.update(&mut self.round, &mut self.steering);
+        // The snake grows from its tail: the other parts keep their identifier.
+        self.part_ids
+            .resize_with(self.round.snake().len(), ObjectId::unique);
     }
 
     fn draw(&self, scene: &mut Scene) {
-        scene.camera = Camera {
-            target: Vec3::ZERO,
-            pitch: 60_f32.to_radians(),
-            visible_area: vec3(18.0, 4.0, 18.0),
-        };
-        add_board(scene);
-        add_sample_cubes(scene);
-        self.driven_cube.draw(scene);
+        scene.camera = drawing::camera();
+        drawing::add_board(scene);
+        if let Some(food) = self.glide.food(&self.round) {
+            drawing::add_food(scene, food);
+        }
+        let places = self.glide.snake(&self.round);
+        drawing::add_snake(scene, self.part_ids.iter().copied().zip(places));
     }
 }
 
 /// Returns where a key leads, if it is a direction.
-fn direction_of(key: KeyCode) -> Option<Vec3> {
+fn direction_of(key: KeyCode) -> Option<Direction> {
     match key {
-        KeyCode::ArrowUp | KeyCode::KeyW => Some(Vec3::NEG_Z),
-        KeyCode::ArrowDown | KeyCode::KeyS => Some(Vec3::Z),
-        KeyCode::ArrowLeft | KeyCode::KeyA => Some(Vec3::NEG_X),
-        KeyCode::ArrowRight | KeyCode::KeyD => Some(Vec3::X),
+        KeyCode::ArrowUp | KeyCode::KeyW => Some(Direction::Up),
+        KeyCode::ArrowDown | KeyCode::KeyS => Some(Direction::Down),
+        KeyCode::ArrowLeft | KeyCode::KeyA => Some(Direction::Left),
+        KeyCode::ArrowRight | KeyCode::KeyD => Some(Direction::Right),
         _ => None,
-    }
-}
-
-struct DrivenCube {
-    id: ObjectId,
-    position: Vec3,
-    /// Zero until the player chooses one.
-    direction: Vec3,
-}
-
-impl DrivenCube {
-    /// In cells per second.
-    const SPEED: f32 = 6.0;
-    /// Furthest position from the center along X and Z, so that the cube stays on the board.
-    const LIMIT: Vec3 = vec3(7.5, 0.5, 7.5);
-
-    fn update(&mut self) {
-        let position = self.position + self.direction * Self::SPEED * UPDATE_SECONDS;
-        self.position = position.clamp(-Self::LIMIT, Self::LIMIT);
-    }
-
-    fn draw(&self, scene: &mut Scene) {
-        scene.add(Object {
-            id: Some(self.id),
-            shape: Shape::Cube,
-            position: self.position,
-            size: Vec3::ONE,
-            color: Color::rgb(240, 240, 240),
-        });
-    }
-}
-
-/// Adds a few cubes to check sizes, colors and overlaps, until the real game (T-022).
-fn add_sample_cubes(scene: &mut Scene) {
-    let samples = [
-        (2, 3, Vec3::ONE, Color::rgb(232, 90, 64)),
-        (7, 8, Vec3::splat(0.5), Color::rgb(96, 200, 96)),
-        (8, 8, Vec3::splat(0.8), Color::rgb(140, 230, 130)),
-        (12, 4, vec3(1.0, 2.0, 1.0), Color::rgb(90, 140, 230)),
-        (12, 3, Vec3::ONE, Color::rgb(230, 200, 80)),
-        (4, 12, vec3(3.0, 0.5, 1.0), Color::rgb(190, 110, 210)),
-    ];
-    for (column, row, size, color) in samples {
-        scene.add(Object {
-            id: None,
-            shape: Shape::Cube,
-            position: cell_center(column, row) + Vec3::Y * size.y / 2.0,
-            size,
-            color,
-        });
     }
 }
 
@@ -130,20 +85,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn driven_cube_moves_at_its_speed_and_stops_at_the_edge() {
-        let mut cube = Snake::new().driven_cube;
-        let start = cube.position;
-        cube.direction = Vec3::X;
-        for _ in 0..60 {
-            cube.update();
+    fn arrows_and_letters_give_the_same_directions() {
+        for (arrow, letter, direction) in [
+            (KeyCode::ArrowUp, KeyCode::KeyW, Direction::Up),
+            (KeyCode::ArrowDown, KeyCode::KeyS, Direction::Down),
+            (KeyCode::ArrowLeft, KeyCode::KeyA, Direction::Left),
+            (KeyCode::ArrowRight, KeyCode::KeyD, Direction::Right),
+        ] {
+            assert_eq!(direction_of(arrow), Some(direction));
+            assert_eq!(direction_of(letter), Some(direction));
         }
-        let expected = start + Vec3::X * DrivenCube::SPEED;
-        assert!(cube.position.abs_diff_eq(expected, 1e-3));
-
-        for _ in 0..600 {
-            cube.update();
-        }
-        assert_eq!(cube.position.x, DrivenCube::LIMIT.x);
+        assert_eq!(direction_of(KeyCode::Space), None);
     }
 
     #[test]
